@@ -1,9 +1,13 @@
 <p align="center"><img src="docs/img/icon.png" width="96" alt=""></p>
 <h1 align="center">betterWTU</h1>
-<p align="center"><b>Turn on your Nikon and your photos and videos copy themselves to your Windows PC, sorted into folders.</b><br>Automatic, over Wi-Fi or a USB cable.</p>
+<p align="center"><b>Turn on your Nikon and your photos and videos copy themselves to your Windows PC, sorted into folders.</b><br>Automatic, over Wi-Fi or a USB cable. Written in Rust.</p>
 <p align="center"><a href="../../releases/latest"><b>Download for Windows</b></a> · <b>English</b> · <a href="README.es.md">Español</a></p>
 
 I made this app because I needed Nikon's Wireless Transmitter Utility (WTU), but one that worked well with my cameras. It is a small icon next to the clock that waits for the camera and copies what's new.
+
+**You won't notice it running.** This is Windows Task Manager with betterWTU waiting in the background: 0% CPU, 2.8 MB of memory, no disk and no network.
+
+<p align="center"><img src="docs/img/idle.png" alt="Task Manager: betterWTU, 0% CPU, 2.8 MB of memory, 0 MB/s disk, 0 Mbps network, 0% GPU"></p>
 
 > **Used and tested with a Nikon ZR and a Nikon Z5. No other camera has been tried yet.** Others may work, but nobody has checked. If you try one, [tell me how it went](../../issues/new/choose), good or bad.
 
