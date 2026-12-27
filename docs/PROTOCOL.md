@@ -24,13 +24,19 @@ The cameras speak PTP/IP on TCP port 15740 and announce themselves with mDNS as 
 The Z5 lists its card (`0x9209` and `0x1007` work), but `0x1008` and `0x101B` answer `0x200F` for every file. Writing `1` to property `0xD1F0` does not change that. It only opens the files it is sending:
 
 1. `0x9010` with `0x2001` gives the next file: one byte, `u32` handle, path, `u32` size and dates. That file can then be read with `0x1008` and `0x101B`.
-2. **If nothing is queued, `0x9010` does not answer until something is.** On a Z6, OpenTether saw the camera refuse connections if it is cut off at that point, until its Wi-Fi is switched off and on.
+2. **If nothing is queued, `0x9010` does not answer until something is.** On a Z6, OpenTether saw the camera refuse connections if it is cut off at that point, until its Wi-Fi is switched off and on. On the Z5 we cut it off once at that point, and it reconnected two seconds later.
 3. The parameter seems to confirm the previous file, so betterWTU sends it only when that file is safely on disk. This matters if "Delete after send" is on.
 4. Once a file has been read whole, the camera stops answering `0x1008` for it.
 
 Files come oldest first. The low 14 bits of the handle are the photo number: `0x191945EA` is DSC_1514. The camera does not say how many files are left, so betterWTU works it out from the card list.
 
-Recording works while connected over Wi-Fi, without writing `0xD1F0`. Speed: 2.5 to 3.5 MB/s.
+Recording works while connected over Wi-Fi, without writing `0xD1F0`. Speed: usually 2.2 to 3.6 MB/s, and 0.4 to 0.5 MB/s for three photos in a row. We don't know why.
+
+Sometimes `0x101B` answers `0x201F` (transaction cancelled) in the middle of a file. It did not recover within that session in any of the six times we saw it. Reconnecting and carrying on from the same point works.
+
+## ZR over USB
+
+Works the same way as the Z5 over USB, with `0x9435` instead of `0xD1F0`: photos and proxies copied at 31 to 36 MB/s, and it records with the cable plugged in. Property `0xD10C` (USB speed) was `1`.
 
 ## Z5 over USB
 

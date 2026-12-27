@@ -80,6 +80,7 @@ La excepción es la Z5 por Wi-Fi: ahí [la cámara decide qué envía](#z5-por-w
 
 - **Trabaja sola, por Wi-Fi o por cable.** Puede abrirse con Windows y se conecta cada vez que vuelve la cámara.
 - **Los vídeos también.** Si la cámara deja leer su tarjeta, como la ZR, los vídeos se copian sin marcarlos uno a uno.
+- **Varias cámaras a la vez.** He copiado de la ZR y la Z5 al mismo tiempo.
 - **Las fotos van primero.** Si haces una foto mientras se copia un vídeo largo, la foto se cuela.
 - **Si se corta, sigue por donde iba.** Se va el Wi-Fi, se apaga la cámara o cierras el PC: continúa desde el mismo punto.
 - **Te deja grabar.** Puedes grabar vídeo con la cámara conectada. En la ZR, la copia espera a que termines.
@@ -92,8 +93,8 @@ La excepción es la Z5 por Wi-Fi: ahí [la cámara decide qué envía](#z5-por-w
 
 | Cámara | Wi-Fi | Cable USB |
 |---|---|---|
-| **Nikon ZR**, firmware 2.00 | ✅ Probada. Copia todo lo nuevo de las dos tarjetas, a unos 14 MB/s | Sin probar |
-| **Nikon Z5**, firmware 1.50 | ✅ Probada, pero la cámara decide qué envía ([más abajo](#z5-por-wi-fi)). Entre 2,5 y 3,5 MB/s | ✅ Probada. Copia la tarjeta entera, a unos 21 MB/s |
+| **Nikon ZR**, firmware 2.00 | ✅ Probada. Copia todo lo nuevo de las dos tarjetas, a unos 14 MB/s | ✅ Probada con fotos y proxies, entre 31 y 36 MB/s. También deja grabar |
+| **Nikon Z5**, firmware 1.50 | ✅ Probada, pero la cámara decide qué envía ([más abajo](#z5-por-wi-fi)). Hasta 3,6 MB/s, a veces mucho menos | ✅ Probada. Copia la tarjeta entera, a unos 21 MB/s. También deja grabar |
 | Z6, Z7 y Z50 (primera generación) | Sin probar. Deberían ir como la Z5 | Sin probar |
 | Otras Nikon Z | Sin probar. Deberían ir como la ZR | Sin probar |
 | Réflex Nikon | No | Sin probar |
@@ -108,7 +109,7 @@ Por Wi-Fi, la Z5 no deja que el PC lea su tarjeta. Las fotos las envía ella, y 
 - **Fotos antiguas y vídeos:** márcalos en la cámara, al reproducirlos.
 - **La tarjeta entera:** usa el cable.
 - **Mira "Delete after send".** Si está activado, la *cámara* borra de la tarjeta cada foto que ya ha enviado.
-- **Apaga la cámara antes de cerrar betterWTU.** Si no, quizá tengas que apagar y encender el Wi-Fi de la cámara.
+- **Si no vuelve a conectarse después de cerrar betterWTU,** apaga y enciende el Wi-Fi de la cámara. A mi Z5 no le ha hecho falta de momento, pero a una cámara parecida, la Z6, sí.
 - **En mi Z5, el Wi-Fi está apagado cada vez que se enciende la cámara.** No he encontrado cómo cambiarlo.
 
 ## Instalar

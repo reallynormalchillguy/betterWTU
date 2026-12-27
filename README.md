@@ -80,6 +80,7 @@ The Z5 over Wi-Fi is the exception: there, [the camera decides what to send](#z5
 
 - **It works by itself, over Wi-Fi or by cable.** It can start with Windows, and it connects every time the camera comes back.
 - **Videos too.** From a camera that opens its card, such as the ZR, videos are copied without marking them one by one.
+- **Several cameras at once.** I have copied from the ZR and the Z5 at the same time.
 - **Photos go first.** Take a photo while a long video is copying, and the photo jumps the queue.
 - **If it gets cut off, it carries on.** Lost Wi-Fi, camera turned off, PC closed: it picks up where it left off.
 - **It lets you record.** You can film while connected. On the ZR, copying waits until you stop.
@@ -92,8 +93,8 @@ The Z5 over Wi-Fi is the exception: there, [the camera decides what to send](#z5
 
 | Camera | Wi-Fi | USB cable |
 |---|---|---|
-| **Nikon ZR**, firmware 2.00 | ✅ Tested. Copies everything new on both cards, about 14 MB/s | Not tested |
-| **Nikon Z5**, firmware 1.50 | ✅ Tested, but the camera decides what to send ([see below](#z5-over-wi-fi)). About 2.5 to 3.5 MB/s | ✅ Tested. Copies the whole card, about 21 MB/s |
+| **Nikon ZR**, firmware 2.00 | ✅ Tested. Copies everything new on both cards, about 14 MB/s | ✅ Tested with photos and proxies, about 31 to 36 MB/s. It also lets you record |
+| **Nikon Z5**, firmware 1.50 | ✅ Tested, but the camera decides what to send ([see below](#z5-over-wi-fi)). Up to 3.6 MB/s, at times much slower | ✅ Tested. Copies the whole card, about 21 MB/s. It also lets you record |
 | Z6, Z7, Z50 (first generation) | Not tested. Expected to behave like the Z5 | Not tested |
 | Other Nikon Z | Not tested. Expected to behave like the ZR | Not tested |
 | Nikon DSLRs | No | Not tested |
@@ -108,7 +109,7 @@ Over Wi-Fi, the Z5 does not let the PC read its card. It sends the photos itself
 - **Older photos and videos:** mark them on the camera, during playback.
 - **The whole card:** use the cable.
 - **Check "Delete after send".** If it is on, the *camera* deletes each photo from the card once sent.
-- **Turn the camera off before closing betterWTU.** Otherwise you may have to switch the camera's Wi-Fi off and on.
+- **If it doesn't come back after closing betterWTU,** switch the camera's Wi-Fi off and on. My Z5 hasn't needed it so far, but a similar camera, the Z6, has.
 - **On my Z5, Wi-Fi is off every time the camera is turned on.** I haven't found a way to change that.
 
 ## Install
