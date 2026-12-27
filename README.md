@@ -94,7 +94,7 @@ The Z5 over Wi-Fi is the exception: there, [the camera decides what to send](#z5
 | Camera | Wi-Fi | USB cable |
 |---|---|---|
 | **Nikon ZR**, firmware 2.00 | ✅ Tested. Copies everything new on both cards, about 14 MB/s | ✅ Tested with photos and proxies, about 31 to 36 MB/s. It also lets you record |
-| **Nikon Z5**, firmware 1.50 | ✅ Tested, but the camera decides what to send ([see below](#z5-over-wi-fi)). Up to 3.6 MB/s, at times much slower | ✅ Tested. Copies the whole card, about 21 MB/s. It also lets you record |
+| **Nikon Z5**, firmware 1.50 | ✅ Tested, but the camera decides what to send ([see below](#z5-over-wi-fi)). Up to 3.6 MB/s, much slower far from the router | ✅ Tested. Copies the whole card, about 21 MB/s. It also lets you record |
 | Z6, Z7, Z50 (first generation) | Not tested. Expected to behave like the Z5 | Not tested |
 | Other Nikon Z | Not tested. Expected to behave like the ZR | Not tested |
 | Nikon DSLRs | No | Not tested |
