@@ -1,0 +1,136 @@
+<p align="center"><img src="docs/img/icon.png" width="96" alt=""></p>
+<h1 align="center">betterWTU</h1>
+<p align="center">Copia las fotos y vídeos de tu Nikon a tu PC con Windows y los ordena en carpetas.<br>Por cable USB o por Wi-Fi.</p>
+<p align="center"><a href="../../releases/latest"><b>Descargar para Windows</b></a> · <a href="README.md">English</a> · <b>Español</b></p>
+
+Hice esta app porque necesitaba Wireless Transmitter Utility (WTU), el programa de Nikon, pero que funcionara bien con mis cámaras. Es un icono junto al reloj que espera a la cámara y copia lo nuevo.
+
+> **Usada y probada con una Nikon ZR y una Nikon Z5. Con otras cámaras aún no se ha probado.** Puede que funcionen, pero nadie lo ha comprobado. Si pruebas otra, [cuéntame cómo fue](../../issues/new/choose), tanto si va bien como si no.
+
+## Cómo funciona
+
+### Con el cable: enchúfala y ella hace el resto
+
+**Enchufa la cámara y enciéndela.** Con betterWTU abierta, eso es todo:
+
+1. Detecta la cámara sola.
+2. Importa las fotos y vídeos nuevos.
+3. Deja cada uno en su carpeta.
+
+No hay que emparejar nada, ni pulsar «Importar», ni elegir carpeta cada vez. La primera vez que conectas una cámara, te pregunta si quieres todo lo que hay en la tarjeta o solo lo que hagas desde ese momento.
+
+Tus archivos quedan así, ordenados por día o por cámara:
+
+```
+Imágenes\Nikon\
+└─ 2026-12-27\
+   ├─ ZR\
+   │  ├─ Fotos\   DSC_0353.NEF
+   │  └─ Vídeo\   DSC_0361.MP4
+   └─ Z5\
+      └─ Fotos\   DSC_1549.NEF
+```
+
+### Por Wi-Fi
+
+Lo mismo, sin cable. Solo hay que emparejar la cámara la primera vez.
+
+<table>
+<tr>
+<th width="33%">1. Emparéjala, una sola vez</th>
+<th width="33%">2. Enciende la cámara</th>
+<th width="33%">3. Ya está</th>
+</tr>
+<tr>
+<td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pair-es-dark.png"><img alt="betterWTU pregunta si en la cámara sale el número 1652" src="docs/img/pair-es-light.png"></picture></td>
+<td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/copy-es-dark.png"><img alt="Copiando 3 de 12, quedan 22 segundos" src="docs/img/copy-es-light.png"></picture></td>
+<td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/done-es-dark.png"><img alt="Todo al día, 24 fotos y 3 vídeos hoy" src="docs/img/done-es-light.png"></picture></td>
+</tr>
+<tr>
+<td valign="top">Mira que el número sea el mismo que sale en la cámara. Solo se hace una vez.</td>
+<td valign="top">Se conecta sola y copia lo nuevo. No tienes que abrir nada.</td>
+<td valign="top">Sigue disparando: las fotos nuevas llegan solas.</td>
+</tr>
+</table>
+
+## Qué tiene de bueno
+
+- **Trabaja sola, por cable o por Wi-Fi.** Puede abrirse con Windows y se conecta cada vez que vuelve la cámara.
+- **Los vídeos también.** Si la cámara deja leer su tarjeta, como la ZR, los vídeos se copian sin marcarlos uno a uno.
+- **Las fotos van primero.** Si haces una foto mientras se copia un vídeo largo, la foto se cuela.
+- **Si se corta, sigue por donde iba.** Se va el Wi-Fi, se apaga la cámara o cierras el PC: continúa desde el mismo punto.
+- **Te deja grabar.** Puedes grabar vídeo con la cámara conectada. En la ZR, la copia espera a que termines.
+- **Vídeo RAW sin llenarte el disco.** De cada R3D copia solo el proxy, que pesa poco. Los originales se quedan en la tarjeta hasta que los elijas.
+- **Sin repetidos.** Si la misma foto está en las dos tarjetas, la copia una vez. Y recuerda lo que ya copió.
+- **Cuida tus archivos.** betterWTU nunca borra ni escribe nada en la tarjeta, ni pisa archivos de tu PC.
+- **Pequeña.** Un solo archivo de menos de 2 MB, sin un navegador dentro.
+
+<table>
+<tr>
+<td valign="top" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/raw-es-dark.png"><img alt="Lista de clips R3D, cada uno con su botón Importar" src="docs/img/raw-es-light.png"></picture></td>
+<td valign="top" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/settings-es-dark.png"><img alt="Ajustes: carpeta, qué copiar, abrir con Windows, idioma" src="docs/img/settings-es-light.png"></picture></td>
+</tr>
+<tr>
+<td>Elige qué clips R3D quieres, uno a uno.</td>
+<td>Todos los ajustes caben en una pantalla.</td>
+</tr>
+</table>
+
+## ¿Funciona con mi cámara?
+
+| Cámara | Wi-Fi | Cable USB |
+|---|---|---|
+| **Nikon ZR**, firmware 2.00 | ✅ Probada. Copia todo lo nuevo de las dos tarjetas, a unos 14 MB/s | Sin probar |
+| **Nikon Z5**, firmware 1.50 | ✅ Probada, pero la cámara decide qué envía ([más abajo](#z5-por-wi-fi)). Entre 2,5 y 3,5 MB/s | ✅ Probada. Copia la tarjeta entera, a unos 21 MB/s |
+| Z6, Z7 y Z50 (primera generación) | Sin probar. Deberían ir como la Z5 | Sin probar |
+| Otras Nikon Z | Sin probar. Deberían ir como la ZR | Sin probar |
+| Réflex Nikon | No | Sin probar |
+
+"Deberían" es una suposición, porque las cámaras parecidas hablan de forma parecida. No es una promesa. Las velocidades son las de mis cámaras y mi red.
+
+### Z5 por Wi-Fi
+
+Por Wi-Fi, la Z5 no deja que el PC lea su tarjeta. Las fotos las envía ella, y betterWTU las recibe.
+
+- **Fotos nuevas:** pon **Connect to PC > Options > Auto send** en On.
+- **Fotos antiguas y vídeos:** márcalos en la cámara, al reproducirlos.
+- **La tarjeta entera:** usa el cable.
+- **Mira "Delete after send".** Si está activado, la *cámara* borra de la tarjeta cada foto que ya ha enviado.
+- **Apaga la cámara antes de cerrar betterWTU.** Si no, quizá tengas que apagar y encender el Wi-Fi de la cámara.
+- **En mi Z5, el Wi-Fi está apagado cada vez que se enciende la cámara.** No he encontrado cómo cambiarlo.
+
+## Instalar
+
+Necesitas Windows 10 u 11 de 64 bits. [Descarga una de las dos](../../releases/latest); la app es la misma:
+
+- **`betterWTU-setup.exe`** la instala solo para ti, sin permisos de administrador, y la añade al menú Inicio. Para actualizar, abre el nuevo encima.
+- **`betterWTU.exe`** funciona sin instalar. Va bien para probarla.
+
+**Windows puede avisarte.** La app es nueva y no está firmada. Si sale "Windows protegió su PC", es porque Windows aún no la conoce. Si tu antivirus dice que es un *virus*, no lo apagues: [mándame el nombre exacto que le da](../../issues/new/choose).
+
+Después, para conectar la cámara:
+
+- **Por cable:** enchúfala y enciéndela. No hay que configurar nada.
+- **Por Wi-Fi:** en la cámara, abre *Connect to computer* (*Connect to PC* en la Z5), crea un perfil para la misma red que tu PC, y betterWTU la encontrará. Cierra antes WTU y NX Tether: la cámara solo habla con un programa a la vez.
+
+## Conviene saber
+
+- **Es muy nueva.** Comprueba tus copias antes de formatear una tarjeta.
+- **Tras cada copia mira el tamaño y el principio del archivo,** no byte a byte.
+- **La velocidad por Wi-Fi parece depender sobre todo de la cámara,** no de tu router.
+- **Solo habla con tu cámara, dentro de tu red.** Sin cuentas, sin nube y sin estadísticas.
+- Los ajustes y la lista de lo ya copiado están en `%LOCALAPPDATA%\betterWTU`. `ajustes.json` y `copiados.jsonl` llevan el número de serie de tu cámara, así que no los publiques. El informe, `informe.txt`, no lo lleva.
+
+## Ayudar
+
+- **¿Has probado otra cámara?** [Abre un informe](../../issues/new/choose). Es lo que más ayuda.
+- **¿Quieres compilarla o cambiar el código?** Mira [CONTRIBUTING.md](CONTRIBUTING.md).
+- **¿Te interesa cómo hablan las cámaras?** Mira [docs/PROTOCOL.md](docs/PROTOCOL.md) (en inglés).
+
+## Créditos
+
+Estos proyectos documentaron cómo hablan las cámaras Nikon e hicieron posible este: [OpenTether](https://github.com/nugamus/open-tether), [OpenZCine](https://github.com/erik-sutton95/OpenZCine), [OpenCine](https://github.com/erik-sutton95/OpenCine) y [libgphoto2](https://github.com/gphoto/libgphoto2).
+
+[Licencia MIT](LICENSE). Los componentes que lleva dentro tienen [sus propias licencias](THIRD_PARTY_LICENSES.txt).
+
+*No oficial. No está hecha, respaldada ni mantenida por Nikon. Nikon y los nombres de las cámaras son marcas de su propietario.*

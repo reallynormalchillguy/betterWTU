@@ -1,0 +1,32 @@
+name: Build and test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y mingw-w64 nsis python3-numpy
+      - run: rustup update stable && rustup default stable && rustup target add x86_64-pc-windows-gnu
+      - name: Unit tests
+        run: cargo test --release --locked --lib
+      - name: Windows app
+        run: cargo build --release --locked --target x86_64-pc-windows-gnu --bin betterWTU
+      - name: Installer
+        run: |
+          mkdir salida
+          cp target/x86_64-pc-windows-gnu/release/betterWTU.exe THIRD_PARTY_LICENSES.txt salida/
+          V=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          makensis -INPUTCHARSET UTF8 -NOCD -DVERSION=$V -DEXE=salida/betterWTU.exe -DSALIDA=salida/betterWTU-setup.exe instalador/betterWTU.nsi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: betterWTU
+          path: salida
+      - name: Simulated cameras
+        run: cargo build --release --locked --bin motor && /usr/bin/python3 pruebas/probar.py

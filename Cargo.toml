@@ -1,0 +1,54 @@
+[package]
+name = "betterwtu"
+version = "0.3.3"
+edition = "2021"
+description = "Copies photos and videos from Nikon cameras to a Windows PC and sorts them. Over USB or Wi-Fi."
+license = "MIT"
+repository = "https://github.com/reallynormalchillguy/betterWTU"
+default-run = "betterWTU"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+ctrlc = "3"
+dirs = "6"
+fs4 = "0.13"
+getrandom = "0.3"
+if-addrs = "0.13"
+serde_json = "1"
+socket2 = "0.6"
+zune-jpeg = { version = "0.5", default-features = false, features = ["x86", "std"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "unwind"
+
+[lib]
+name = "betterwtu"
+
+[[bin]]
+name = "betterWTU"
+path = "src/main.rs"
+
+[[bin]]
+name = "motor"
+path = "src/bin/motor.rs"
+
+[dev-dependencies]
+fontdue = "0.9"
+png = "0.17"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Devices_PortableDevices", "Win32_Foundation", "Win32_System_Com_StructuredStorage", "Win32_System_Variant"] }
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis",
+  "Win32_Networking_WinSock", "Win32_System_Com", "Win32_System_DataExchange", "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Registry", "Win32_UI_Controls", "Win32_UI_HiDpi",
+  "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(windows)'.dev-dependencies]
+windows = { version = "0.62", features = ["Win32_UI_Shell_PropertiesSystem"] }
+windows-core = "0.62"

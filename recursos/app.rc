@@ -1,0 +1,21 @@
+#include <winver.h>
+1 ICON "icono.ico"
+1 24 "app.manifest"
+1 VERSIONINFO
+FILEVERSION VER_NUM
+PRODUCTVERSION VER_NUM
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+{
+  BLOCK "StringFileInfo" {
+    BLOCK "040904B0" {
+      VALUE "FileDescription", "betterWTU"
+      VALUE "ProductName", "betterWTU"
+      VALUE "FileVersion", VER_TXT
+      VALUE "ProductVersion", VER_TXT
+      VALUE "OriginalFilename", "betterWTU.exe"
+      VALUE "LegalCopyright", "Unofficial. Not affiliated with Nikon."
+    }
+  }
+  BLOCK "VarFileInfo" { VALUE "Translation", 0x0409, 1200 }
+}

@@ -1,0 +1,37 @@
+name: Camera report / Informe de cámara
+description: Tell us how it went with your camera / Cuéntanos cómo fue con tu cámara
+title: "[camera] "
+body:
+  - type: input
+    id: camera
+    attributes:
+      label: Camera and firmware / Cámara y firmware
+      placeholder: Z6III, C 2.00
+    validations: { required: true }
+  - type: dropdown
+    id: how
+    attributes:
+      label: How was it connected? / ¿Cómo estaba conectada?
+      options: [Wi-Fi, USB, Both / Las dos]
+    validations: { required: true }
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What worked? / ¿Qué funcionó?
+      options:
+        - label: It connected / Se conectó
+        - label: It copied photos / Copió fotos
+        - label: It copied videos / Copió vídeos
+        - label: I could record while connected / Pude grabar conectada
+        - label: It came back after turning the camera off and on / Volvió tras apagarla y encenderla
+  - type: textarea
+    id: more
+    attributes:
+      label: What happened? / ¿Qué pasó?
+    validations: { required: true }
+  - type: textarea
+    id: report
+    attributes:
+      label: Report / Informe
+      description: "Paste informe.txt from %LOCALAPPDATA%\\betterWTU. Remove your Windows user name if you see it. Do NOT paste ajustes.json or copiados.jsonl. / Pega informe.txt. Quita tu nombre de usuario si aparece. NO pegues ajustes.json ni copiados.jsonl."
+      render: text

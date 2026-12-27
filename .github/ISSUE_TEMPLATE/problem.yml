@@ -1,0 +1,20 @@
+name: Problem or idea / Problema o idea
+description: Something fails, your antivirus complains, or you miss something / Algo falla, salta tu antivirus o echas algo en falta
+body:
+  - type: input
+    id: version
+    attributes:
+      label: betterWTU and Windows version / Versión de betterWTU y de Windows
+      placeholder: 0.3.3, Windows 11
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / ¿Qué pasó?
+      description: If your antivirus complains, include the exact name it gives. / Si salta tu antivirus, pon el nombre exacto que le da.
+    validations: { required: true }
+  - type: textarea
+    id: report
+    attributes:
+      label: Report / Informe
+      description: "Optional: informe.txt from %LOCALAPPDATA%\\betterWTU, without your user name. Do NOT paste ajustes.json or copiados.jsonl. / Opcional: informe.txt, sin tu nombre de usuario. NO pegues ajustes.json ni copiados.jsonl."
+      render: text
