@@ -53,6 +53,29 @@ Pictures\Nikon\
       └─ Photos\   DSC_1549.NEF
 ```
 
+### What it copies by itself
+
+| | |
+|---|---|
+| **Photos** | ✅ Automatic, to the `Photos` folder |
+| **Regular videos** | ✅ Automatic, to the `Video` folder |
+| **RAW videos** (R3D, N-RAW, ProRes RAW) | ✅ The light proxy, automatic.<br>✋ The original, only when you ask for it, because it can take tens of GB |
+
+**Only the RAW originals are imported by hand.** If you want them automatic too, open that camera in betterWTU and set **RAW videos** to **Both**.
+
+The Z5 over Wi-Fi is the exception: there, [the camera decides what to send](#z5-over-wi-fi).
+
+<table>
+<tr>
+<td valign="top" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/raw-en-dark.png"><img alt="List titled RAW videos: R3D clips, each with an Import button" src="docs/img/raw-en-light.png"></picture></td>
+<td valign="top" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/camera-en-dark.png"><img alt="Page of a camera, with the option RAW videos: Proxy only or Both" src="docs/img/camera-en-light.png"></picture></td>
+</tr>
+<tr>
+<td valign="top"><b>By hand:</b> this list only shows RAW videos. Pick the ones you want.</td>
+<td valign="top"><b>Automatic:</b> with <b>Both</b>, the originals from that camera are always copied.</td>
+</tr>
+</table>
+
 ## What's good about it
 
 - **It works by itself, over Wi-Fi or by cable.** It can start with Windows, and it connects every time the camera comes back.
@@ -60,21 +83,10 @@ Pictures\Nikon\
 - **Photos go first.** Take a photo while a long video is copying, and the photo jumps the queue.
 - **If it gets cut off, it carries on.** Lost Wi-Fi, camera turned off, PC closed: it picks up where it left off.
 - **It lets you record.** You can film while connected. On the ZR, copying waits until you stop.
-- **RAW video without filling your disk.** From each R3D it copies only the light proxy. The big originals stay on the card until you pick them.
+- **RAW video without filling your disk.** You get the light proxies right away, and decide what to do with the big originals.
 - **No duplicates.** With the same photo on both cards, it copies it once. It also remembers what it already copied.
 - **It looks after your files.** betterWTU never deletes or writes anything on the card, and never overwrites a file on your PC.
 - **Small.** One file under 2 MB, with no browser inside.
-
-<table>
-<tr>
-<td valign="top" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/raw-en-dark.png"><img alt="List of R3D clips, each with an Import button" src="docs/img/raw-en-light.png"></picture></td>
-<td valign="top" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/settings-en-dark.png"><img alt="Settings: folder, what to copy, start with Windows, language" src="docs/img/settings-en-light.png"></picture></td>
-</tr>
-<tr>
-<td>Choose which R3D clips you want, one by one.</td>
-<td>All the settings fit on one screen.</td>
-</tr>
-</table>
 
 ## Does it work with my camera?
 

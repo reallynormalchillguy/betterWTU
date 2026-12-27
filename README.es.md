@@ -53,6 +53,29 @@ Imágenes\Nikon\
       └─ Fotos\   DSC_1549.NEF
 ```
 
+### Qué copia sola
+
+| | |
+|---|---|
+| **Fotos** | ✅ Automático, a la carpeta `Fotos` |
+| **Vídeos normales** | ✅ Automático, a la carpeta `Vídeo` |
+| **Vídeos RAW** (R3D, N-RAW, ProRes RAW) | ✅ El proxy, que pesa poco, automático.<br>✋ El original, solo cuando tú lo pides, porque puede ocupar decenas de GB |
+
+**Solo los originales RAW se importan a mano.** Si también los quieres automáticos, abre esa cámara en betterWTU y pon **Vídeos RAW** en **Los dos**.
+
+La excepción es la Z5 por Wi-Fi: ahí [la cámara decide qué envía](#z5-por-wi-fi).
+
+<table>
+<tr>
+<td valign="top" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/raw-es-dark.png"><img alt="Lista titulada Vídeos RAW: clips R3D, cada uno con su botón Importar" src="docs/img/raw-es-light.png"></picture></td>
+<td valign="top" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/camera-es-dark.png"><img alt="Página de una cámara, con la opción Vídeos RAW: Solo proxy o Los dos" src="docs/img/camera-es-light.png"></picture></td>
+</tr>
+<tr>
+<td valign="top"><b>A mano:</b> en esta lista solo salen los vídeos RAW. Elige los que quieras.</td>
+<td valign="top"><b>Automático:</b> con <b>Los dos</b>, los originales de esa cámara se copian siempre.</td>
+</tr>
+</table>
+
 ## Qué tiene de bueno
 
 - **Trabaja sola, por Wi-Fi o por cable.** Puede abrirse con Windows y se conecta cada vez que vuelve la cámara.
@@ -60,21 +83,10 @@ Imágenes\Nikon\
 - **Las fotos van primero.** Si haces una foto mientras se copia un vídeo largo, la foto se cuela.
 - **Si se corta, sigue por donde iba.** Se va el Wi-Fi, se apaga la cámara o cierras el PC: continúa desde el mismo punto.
 - **Te deja grabar.** Puedes grabar vídeo con la cámara conectada. En la ZR, la copia espera a que termines.
-- **Vídeo RAW sin llenarte el disco.** De cada R3D copia solo el proxy, que pesa poco. Los originales se quedan en la tarjeta hasta que los elijas.
+- **Vídeo RAW sin llenarte el disco.** Los proxies te llegan enseguida, y tú decides qué hacer con los originales.
 - **Sin repetidos.** Si la misma foto está en las dos tarjetas, la copia una vez. Y recuerda lo que ya copió.
 - **Cuida tus archivos.** betterWTU nunca borra ni escribe nada en la tarjeta, ni pisa archivos de tu PC.
 - **Pequeña.** Un solo archivo de menos de 2 MB, sin un navegador dentro.
-
-<table>
-<tr>
-<td valign="top" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/raw-es-dark.png"><img alt="Lista de clips R3D, cada uno con su botón Importar" src="docs/img/raw-es-light.png"></picture></td>
-<td valign="top" width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/settings-es-dark.png"><img alt="Ajustes: carpeta, qué copiar, abrir con Windows, idioma" src="docs/img/settings-es-light.png"></picture></td>
-</tr>
-<tr>
-<td>Elige qué clips R3D quieres, uno a uno.</td>
-<td>Todos los ajustes caben en una pantalla.</td>
-</tr>
-</table>
 
 ## ¿Funciona con mi cámara?
 
