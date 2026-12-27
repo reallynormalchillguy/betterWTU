@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/img/icon.png" width="96" alt=""></p>
 <h1 align="center">betterWTU</h1>
-<p align="center">Copies the photos and videos from your Nikon to your Windows PC and sorts them into folders.<br>Over Wi-Fi or a USB cable.</p>
+<p align="center"><b>Turn on your Nikon and your photos and videos copy themselves to your Windows PC, sorted into folders.</b><br>Automatic, over Wi-Fi or a USB cable.</p>
 <p align="center"><a href="../../releases/latest"><b>Download for Windows</b></a> · <b>English</b> · <a href="README.es.md">Español</a></p>
 
 I made this app because I needed Nikon's Wireless Transmitter Utility (WTU), but one that worked well with my cameras. It is a small icon next to the clock that waits for the camera and copies what's new.
