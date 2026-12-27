@@ -12,6 +12,7 @@ pub mod panel;
 pub mod pintor;
 pub mod ptp;
 pub mod registro;
+pub mod revision;
 pub mod textos;
 #[cfg(windows)]
 pub mod usb;

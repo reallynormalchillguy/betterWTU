@@ -3,6 +3,7 @@
 
 use crate::miniaturas::Jpeg;
 use crate::motor::{cerrojo, Datos, Fase, Interfaz, Raw};
+use crate::revision::Revisando;
 use chrono::Local;
 use std::fs::File;
 use std::io::Write;
@@ -22,6 +23,8 @@ pub struct Camara {
     pub raws: Vec<Raw>,
     /// No deja leer la tarjeta: envía ella lo que se marque
     pub recibe: bool,
+    /// Si se está comprobando su tarjeta, o cómo salió
+    pub revision: Option<Revisando>,
     /// Archivos copiados desde la última vez que estuvo al día
     tanda: usize,
 }
@@ -44,6 +47,8 @@ pub struct Pregunta {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Aviso {
     Terminado { camara: String, n: usize },
+    /// Acabada la comprobación de la tarjeta, y si todo está bien
+    Comprobada { camara: String, bien: bool },
     SinSitio,
     Pregunta,
     Borrados(usize),
@@ -84,6 +89,7 @@ pub enum Situacion {
     Copiando { camara: String, cual: usize, total: usize, hecho: f32, segundos: u64 },
     Grabando(String),
     Ocupada(String),
+    Comprobando { camara: String, hecho: f32, segundos: u64 },
     Preparando(String),
     Emparejando(String),
     SinCarpeta(String),
@@ -136,6 +142,12 @@ impl Estado {
         }
         if let Some(n) = en(Fase::Ocupada) {
             return Situacion::Ocupada(n);
+        }
+        if let Some((camara, hecho, segundos)) = self.camaras.iter().find_map(|c| match c.fase {
+            Fase::Comprobando { hecho, segundos } => Some((c.nombre.clone(), hecho, segundos)),
+            _ => None,
+        }) {
+            return Situacion::Comprobando { camara, hecho, segundos };
         }
         if let Some(n) = en(Fase::Preparando) {
             return Situacion::Preparando(n);
@@ -276,6 +288,15 @@ impl Interfaz for Central {
         drop(e);
         (self.despertar)();
     }
+    fn revision(&self, id: &str, r: Option<Revisando>) {
+        self.cambiar(|e| {
+            let Some(c) = e.camaras.iter_mut().find(|c| c.id == id) else { return };
+            if let Some(Revisando::Fin(s)) = &r {
+                e.avisos.push(Aviso::Comprobada { camara: c.nombre.clone(), bien: s.perfecto() });
+            }
+            c.revision = r;
+        });
+    }
     fn borrados(&self, id: &str, camara: &str, n: usize) {
         let mut e = cerrojo(&self.estado);
         let hay = e.preguntas.iter_mut().find_map(|p| match &mut p.que {
@@ -308,9 +329,11 @@ impl Interfaz for Central {
             e.no_acepta = None;
             e.emparejando = None;
             e.direccion = None;
+            // Una comprobación a medias sigue; el resultado de una anterior ya no vale
+            let revision = e.camaras.iter().find(|c| c.id == id).and_then(|c| c.revision.clone()).filter(|r| *r == Revisando::EnMarcha);
             e.camaras.retain(|c| c.id != id);
             e.camaras.push(Camara {
-                id: id.into(), nombre: camara.into(), dir, fase: Fase::Preparando, datos: Datos::default(), raws: Vec::new(), recibe: false, tanda: 0,
+                id: id.into(), nombre: camara.into(), dir, fase: Fase::Preparando, datos: Datos::default(), raws: Vec::new(), recibe: false, revision, tanda: 0,
             });
         });
     }

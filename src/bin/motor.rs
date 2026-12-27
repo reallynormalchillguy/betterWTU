@@ -23,6 +23,7 @@ No borra ni cambia nada en las tarjetas.
   --todo           en cámaras nuevas, copiar también lo que ya tienen
   --nuevo          en cámaras nuevas, copiar solo lo que hagas desde ahora
   --ip DIRECCION   conectar con esa dirección aunque la cámara no se anuncie
+  --comprobar      comparar byte a byte la tarjeta con lo ya copiado
   --datos RUTA     dónde guardar ajustes, registro e informe
   --ayuda          mostrar esto
 
@@ -185,6 +186,7 @@ struct Opciones {
     copiar_todo: Option<bool>,
     fijas: Vec<mdns::Anuncio>,
     usb_simulado: Option<SocketAddr>,
+    comprobar: bool,
 }
 
 /// Para las pruebas: una cámara simulada en la red hace de cámara enchufada por USB.
@@ -201,7 +203,7 @@ impl ptp::Cables for CableSimulado {
 }
 
 fn opciones() -> Result<Option<Opciones>, String> {
-    let mut o = Opciones { carpeta: None, datos: None, copiar_todo: None, fijas: Vec::new(), usb_simulado: None };
+    let mut o = Opciones { carpeta: None, datos: None, copiar_todo: None, fijas: Vec::new(), usb_simulado: None, comprobar: false };
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         let mut valor = || args.next().ok_or(format!("falta el valor de {a}"));
@@ -210,6 +212,7 @@ fn opciones() -> Result<Option<Opciones>, String> {
             "--datos" => o.datos = Some(valor()?.into()),
             "--todo" => o.copiar_todo = Some(true),
             "--nuevo" => o.copiar_todo = Some(false),
+            "--comprobar" => o.comprobar = true,
             "--ip" => {
                 let v = valor()?;
                 let dir: SocketAddr = v.parse()
@@ -298,6 +301,8 @@ fn preparar(o: Opciones) -> Result<(), String> {
         mirar_cables: Default::default(),
         por_cable: Default::default(),
         otra_vez: Default::default(),
+        comprobar: Mutex::new(o.comprobar.then(|| ("*".to_string(), true)).into_iter().collect()),
+        revisiones: Default::default(),
         timbre: Default::default(),
     });
     ui.linea(&format!("Motor {} en {}. Ctrl+C para terminar.", env!("CARGO_PKG_VERSION"), std::env::consts::OS), true);

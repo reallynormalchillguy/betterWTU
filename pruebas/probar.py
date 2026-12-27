@@ -1,5 +1,5 @@
 """Pruebas del motor completo contra cámaras simuladas: python3 pruebas/probar.py [nombre...]"""
-import json, os, pathlib, shutil, signal, socket, struct, subprocess, sys, tempfile, threading, time
+import hashlib, json, os, pathlib, shutil, signal, socket, struct, subprocess, sys, tempfile, threading, time
 from zr_simulada import Camara, contenido, NORMAL, PARTES
 EXE=str(pathlib.Path(__file__).parent.parent/"target/release/motor"); MB=2**20; PRUEBAS=[]
 def prueba(f): PRUEBAS.append(f); return f
@@ -214,6 +214,35 @@ def solo_pregunta_si_seguimos(d,ip):
 @prueba
 def ocupada_mucho_rato_no_se_rinde(d,ip):
     c=Rara(ip); c.mal("ocupada",40); c.poner(1,1,"F.NEF",MB); m=Motor(d,c); m.espera("no deja leer F.NEF",seg=30); m.espera("Copiado F.NEF",seg=90); m.parar(); return c
+def cambiar_byte(d,ruta,donde):
+    with open(f"{d}/fotos/{ruta}","r+b") as f: f.seek(donde); b=f.read(1); f.seek(donde); f.write(bytes([b[0]^1]))
+@prueba
+def comprobar_tarjeta(d,ip):
+    """Encuentra un solo bit cambiado a media copia, lo que falta en el PC y lo que mide otra cosa. No toca nada."""
+    c=Camara(ip); c.poner(1,1,"A.NEF",9*MB+5); c.poner(2,101,"A.NEF",9*MB+5,"20261226T213001"); c.poner(1,2,"V.MOV",41*MB+1); c.poner(1,3,"B.JPG",MB); c.poner(1,4,"X.R3D",50*MB); c.poner(1,5,"X.MP4",2*MB); c.poner(1,6,"CORTA.JPG",MB); c.poner(1,7,"BORRADA.JPG",MB)
+    m=Motor(d,c); m.espera("Todo al día: 6"); m.parar(); antes=c.leidos
+    cambiar_byte(d,D+"ZR/Vídeo/V.MOV",23*MB+7); os.truncate(d+"/fotos/"+D+"ZR/Fotos/CORTA.JPG",MB-1); os.remove(d+"/fotos/"+D+"ZR/Fotos/BORRADA.JPG"); l=archivos(d); h={x:hashlib.sha256(open(d+"/fotos/"+x,"rb").read()).digest() for x in l}
+    m=Motor(d,c,extra=("--comprobar",)); m.espera("Tarjeta comprobada"); assert "Tarjeta comprobada: 3 iguales, 2 distintos, 0 sin poder leer, 2 que no están en el PC." in m.t,m.t
+    assert "V.MOV no es igual" in m.t and "CORTA.JPG no es igual" in m.t; m.parar(); assert c.leidos-antes<=(9+24+4+1+2+1)*MB,(c.leidos-antes)/MB
+    assert archivos(d)==l and all(hashlib.sha256(open(d+"/fotos/"+x,"rb").read()).digest()==h[x] for x in l); assert "BORRADA.JPG está en la tarjeta y no en el PC" in open(d+"/datos/informe_motor.txt").read(); return c
+@prueba
+def comprobar_con_cortes(d,ip):
+    """Lo nuevo se copia antes, y si se va la cámara sigue sin repetir lo ya comprobado."""
+    c=Camara(ip); [c.poner(1,i,f"V{i}.MOV",60*MB,avisar=False) for i in range(1,5)]; m=Motor(d,c); m.espera("Todo al día: 4"); m.parar(); antes=c.leidos; c.lento=.06
+    m=Motor(d,c,extra=("--comprobar",)); m.espera("Compruebo"); time.sleep(1.5); t=time.time(); c.poner(1,9,"NUEVA.NEF",5*MB); m.espera("Copiado NUEVA.NEF"); assert time.time()-t<2 and "comprobada" not in m.t
+    time.sleep(.5); c.grabando=True; m.espera("Grabando"); n=c.leidos; time.sleep(2); assert c.leidos==n; c.errores.clear(); c.grabando=False; m.espera("terminada"); time.sleep(.5); assert "comprobada" not in m.t; c.cortar(); m.espera("Conectada",2,seg=40); m.espera("Tarjeta comprobada: 5 iguales, 0 distintos, 0 sin poder leer, 0 que",seg=40); m.parar(); assert c.leidos-antes<=(240+5+5+64)*MB,(c.leidos-antes)/MB; return c
+@prueba
+def comprobar_tarjeta_que_falla(d,ip):
+    """Si una tarjeta no deja leer, vale la otra; y si solo estaba en esa, se dice."""
+    c=Camara(ip); c.poner(1,1,"A.NEF",5*MB); c.poner(2,101,"A.NEF",5*MB,"20261226T213001"); c.poner(1,2,"B.NEF",5*MB,"20261226T214000"); m=Motor(d,c); m.espera("Todo al día: 2"); m.parar(); c.tarjeta_mala=1
+    m=Motor(d,c,extra=("--comprobar",)); m.espera("Tarjeta comprobada: 1 iguales, 0 distintos, 1 sin poder leer, 0 que",seg=24); assert "B.NEF no se ha podido comprobar" in m.t; m.parar(); return c
+@prueba
+def comprobar_por_cable(d,ip):
+    """Réflex que solo da archivos enteros, y la Z5."""
+    c=Camara(ip,modelo="NIKON D700",serie="7"); c.ordenes=[0x1001,0x1002,0x1003,0x1004,0x1007,0x1008,0x1009,0x1015]; c.poner(1,1,"DSC_1.NEF",12*MB); c.poner(1,2,"DSC_2.JPG",3*MB); e=("--todo","--usb-simulado",ip+":15740")
+    m=Motor(d,extra=e); m.espera("Todo al día: 2"); m.parar(); cambiar_byte(d,D+"D700/Fotos/DSC_2.JPG",3*MB-1); m=Motor(d,extra=e+("--comprobar",)); m.espera("Tarjeta comprobada: 1 iguales, 1 distintos, 0"); m.parar(); assert not c.errores; c.apagar()
+    z=Camara(ip+"0",modelo="Z 5",serie="55"); z.ordenes=[o for o in Z5 if o!=0x9010]; z.poner(1,1,"A.NEF",40*MB+7); e=("--todo","--usb-simulado",ip+"0:15740")
+    m=Motor(d,extra=e); m.espera("Copiado A.NEF"); m.parar(); m=Motor(d,extra=e+("--comprobar",)); m.espera("Tarjeta comprobada: 1 iguales, 0 distintos, 0"); m.parar(); return z
 @prueba
 def ventana_congelada(d,ip):
     """Como un clic en la consola de Windows: deja de aceptar texto."""

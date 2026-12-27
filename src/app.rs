@@ -142,6 +142,8 @@ impl App {
                     mirar_cables: Default::default(),
                     por_cable: Default::default(),
                     otra_vez: Default::default(),
+                    comprobar: Default::default(),
+                    revisiones: Default::default(),
                     timbre: Default::default(),
                 });
                 *cerrojo(&yo.motor) = Some(m.clone());
@@ -197,6 +199,12 @@ impl App {
                 self.central.quitar_borrados(id);
                 self.con_motor(|m| {
                     cerrojo(&m.otra_vez).insert(id.clone(), *si);
+                });
+                self.avisar_cambios();
+            }
+            Accion::Comprobar(id, si) => {
+                self.con_motor(|m| {
+                    cerrojo(&m.comprobar).insert(id.clone(), *si);
                 });
                 self.avisar_cambios();
             }

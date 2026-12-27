@@ -5,6 +5,7 @@ use crate::mdns::{self, Anuncio};
 use crate::modelo::{clasificar, Archivo, InfoCamara, Tipo};
 use crate::ptp::*;
 use crate::registro::{Ajustes, Registro, Reglas};
+use crate::revision::{Lector, Resultado, Resumen, Revisando, Revision};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::net::IpAddr;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
@@ -45,6 +46,8 @@ pub trait Interfaz: Send + Sync {
     fn raws(&self, _id: &str, _l: Vec<Raw>) {}
     /// Archivos ya copiados que siguen en la cámara y ya no están en el PC. 0: ninguno.
     fn borrados(&self, _id: &str, _camara: &str, _n: usize) {}
+    /// Cómo va la comprobación de la tarjeta
+    fn revision(&self, _id: &str, _r: Option<Revisando>) {}
     fn fase(&self, _id: &str, _camara: &str, _f: Fase) {}
     fn copiado(&self, _id: &str) {}
     /// Alguien está mirando el panel: vale la pena pedir miniaturas y batería.
@@ -86,6 +89,8 @@ pub enum Fase {
     /// si no se sabe cuántos son.
     Copiando { cual: usize, total: usize, hecho: f32, segundos: u64, vel: f64 },
     SinSitio { faltan: u64 },
+    /// Comparando la tarjeta con las copias del PC. `hecho` de 0 a 1, `segundos` para acabar.
+    Comprobando { hecho: f32, segundos: u64 },
     AlDia,
     Fuera,
 }
@@ -125,6 +130,10 @@ pub struct Motor {
     pub por_cable: Mutex<HashSet<String>>,
     /// Contestación a "¿copio otra vez lo que has borrado?"
     pub otra_vez: Mutex<HashMap<String, bool>>,
+    /// Han pedido comprobar una tarjeta (true) o dejarlo (false). "*" es la primera que llegue.
+    pub comprobar: Mutex<HashMap<String, bool>>,
+    /// Comprobaciones empezadas, para seguirlas si la cámara se va y vuelve
+    pub revisiones: Mutex<HashMap<String, Revision>>,
     /// Para despertar al motor sin esperar a la siguiente vuelta
     pub timbre: Mutex<Option<Sender<(String, Fin)>>>,
     /// Lo que ya se ha dicho de cada cámara, para no repetirlo en cada conexión
@@ -493,6 +502,7 @@ impl Motor {
             reglas: Reglas { copiar: true, fotos: true, videos: true, proxies: true, raw: false },
             cambios: 0, puede_mini: [MINIATURA_GRANDE, MINIATURA].map(|o| info.puede(o)),
             puede_espacio: info.puede(ESPACIO_TARJETA), datos: None, tamanos: HashMap::new(), mini: None, sin_medir: Vec::new(),
+            revisando: false, por_revisar: Vec::new(), revisado: Default::default(), comparando: None, no_lee: None,
         };
         v.releer_ajustes();
         let r = if recibe { v.recibir(nueva) } else { v.atender(nueva) };
@@ -587,6 +597,33 @@ struct Visita<'a> {
     sin_medir: Vec<(u32, u32)>,
     /// Archivo del que ya se ha pedido miniatura, y si es la buena
     mini: Option<((u32, u32), bool)>,
+    /// Se está comprobando la tarjeta
+    revisando: bool,
+    /// Lo que falta por comprobar; el siguiente es el último
+    por_revisar: Vec<Copia>,
+    /// Cuántos bytes eran al empezar, cuántos se han leído y en cuánto tiempo
+    revisado: (u64, u64, Duration),
+    comparando: Option<Comparando>,
+    /// Tarjeta que no ha dejado leer el último archivo: con los siguientes no se espera tanto
+    no_lee: Option<u32>,
+}
+
+type Clave = (u32, u32);
+
+/// Un archivo de la tarjeta y su copia en el PC.
+struct Copia {
+    /// El mismo archivo puede estar en las dos tarjetas
+    fuentes: Vec<(Clave, Archivo)>,
+    ruta: std::path::PathBuf,
+    tam: u64,
+}
+
+struct Comparando {
+    c: Copia,
+    tam: u64,
+    desde: u64,
+    lector: Lector,
+    fallando: Option<Instant>,
 }
 
 impl Visita<'_> {
@@ -1156,7 +1193,9 @@ impl Visita<'_> {
         let mut mirado = Instant::now() - MIRAR_GRABACION;
         let (mut grabando, mut cambios, mut copiados, mut sin_sitio) = (false, false, 0u32, false);
         let mut aviso: Option<u16> = None;
-        if cola.is_empty() {
+        self.revisando = cerrojo(&self.m.revisiones).contains_key(&self.id);
+        self.mirar_si_comprobar();
+        if cola.is_empty() && !self.revisando {
             self.fase(Fase::AlDia);
         }
         loop {
@@ -1176,6 +1215,11 @@ impl Visita<'_> {
                         self.tamanos.clear();
                         self.mini = None;
                         self.fallos.clear();
+                        self.por_revisar.clear();
+                        self.comparando = None;
+                        if !self.revisando {
+                            self.m.ui.revision(&self.id, None); // era de la otra tarjeta
+                        }
                         actual = None;
                         cola.clear();
                         proxima = Instant::now();
@@ -1240,6 +1284,9 @@ impl Visita<'_> {
                     return Ok(Fin::Parado);
                 }
                 cambios |= self.contestar_borrados()?;
+                if self.mirar_si_comprobar() && cola.is_empty() && !grabando {
+                    self.fase(Fase::AlDia);
+                }
             }
             let ahora = Instant::now();
             let n = self.fallos.len();
@@ -1259,7 +1306,7 @@ impl Visita<'_> {
                         }
                     }
                 }
-                if cola.is_empty() && !grabando {
+                if cola.is_empty() && !grabando && !self.revisando {
                     self.fase(Fase::AlDia);
                 }
             }
@@ -1270,6 +1317,13 @@ impl Visita<'_> {
                     let s = if copiados == 1 { "" } else { "s" };
                     self.decir(&format!("Todo al día: {copiados} archivo{s} copiado{s}."));
                     copiados = 0;
+                }
+                // Comprobar es lo último: si llega algo nuevo, se copia antes
+                if self.revisando {
+                    if self.revisar()? {
+                        aviso = self.con.aviso(Duration::from_millis(500));
+                    }
+                    continue;
                 }
                 let espera = proxima.saturating_duration_since(Instant::now()).min(MIRAR_GRABACION);
                 aviso = self.con.aviso(espera.max(Duration::from_millis(20)));
@@ -1345,6 +1399,217 @@ impl Visita<'_> {
                 Err(e) => return Err(e),
             }
         }
+    }
+
+    /// Mira si han pedido comprobar la tarjeta o dejarlo. Devuelve si se acaba de dejar.
+    fn mirar_si_comprobar(&mut self) -> bool {
+        let pedido = {
+            let mut c = cerrojo(&self.m.comprobar);
+            c.remove(&self.id).or_else(|| c.remove("*"))
+        };
+        match pedido {
+            Some(true) if !self.revisando => {
+                cerrojo(&self.m.revisiones).insert(self.id.clone(), Revision::default());
+                self.revisando = true;
+                self.decir("Compruebo la tarjeta: la comparo entera con las copias del PC.");
+            }
+            Some(false) => {
+                cerrojo(&self.m.revisiones).remove(&self.id);
+                self.m.ui.revision(&self.id, None);
+                self.por_revisar.clear();
+                self.comparando = None;
+                if std::mem::take(&mut self.revisando) {
+                    self.decir("Dejo de comprobar la tarjeta.");
+                    return true;
+                }
+            }
+            _ => {}
+        }
+        if self.revisando {
+            self.m.ui.revision(&self.id, Some(Revisando::EnMarcha));
+        }
+        false
+    }
+
+    /// Los archivos de la tarjeta, juntando los que están en las dos, y dónde está su copia.
+    fn con_su_copia(&self) -> Vec<(Vec<(Clave, Archivo)>, Option<std::path::PathBuf>)> {
+        let mut l: Vec<(Vec<(Clave, Archivo)>, Option<std::path::PathBuf>)> = Vec::new();
+        let mut donde: HashMap<(&str, u32), Vec<usize>> = HashMap::new();
+        let reg = cerrojo(&self.m.registro);
+        for (k, a) in self.vistos.iter().filter(|(_, a)| !a.carpeta && a.tam32 != 0) {
+            let iguales = donde.entry((&a.nombre, a.tam32)).or_default();
+            if let Some(i) = iguales.iter().find(|i| l[**i].0[0].1.es_el_mismo(a)) {
+                l[*i].0.push((*k, a.clone()));
+            } else {
+                iguales.push(l.len());
+                l.push((vec![(*k, a.clone())], reg.donde(&self.id, a).filter(|r| r.is_file()).map(Into::into)));
+            }
+        }
+        l
+    }
+
+    /// Avanza un poco la comprobación. Devuelve true si conviene esperar antes de seguir.
+    fn revisar(&mut self) -> Res<bool> {
+        let Some(mut x) = self.comparando.take() else {
+            if self.por_revisar.is_empty() {
+                // También al acabar: puede haber llegado algo nuevo mientras tanto
+                let todo = self.con_su_copia();
+                let revs = cerrojo(&self.m.revisiones);
+                let Some(rev) = revs.get(&self.id) else { return Ok(false) };
+                self.por_revisar = todo.into_iter().filter(|(f, _)| rev.de(&f[0].1).is_none()).filter_map(|(fuentes, ruta)| {
+                    let (k, a) = &fuentes[0];
+                    let tam = self.tamanos.get(k).copied().unwrap_or(a.tam32 as u64);
+                    Some(Copia { ruta: ruta?, tam, fuentes })
+                }).collect();
+                drop(revs);
+                if self.por_revisar.is_empty() {
+                    self.acabar_revision();
+                    return Ok(false);
+                }
+                self.por_revisar.sort_by(|a, b| b.fuentes[0].1.fecha.cmp(&a.fuentes[0].1.fecha));
+                self.revisado = (self.por_revisar.iter().map(|c| c.tam).sum(), 0, Duration::ZERO);
+            }
+            let c = self.por_revisar.pop().unwrap();
+            self.comparando = self.abrir_copia(c)?;
+            return Ok(false);
+        };
+        let t = Instant::now();
+        let quedan = x.tam - x.desde;
+        let k = x.c.fuentes[0].0;
+        let (mut iguales, mut leido, mut disco) = (true, 0, None);
+        let r = {
+            let mut mirar = |d: &[u8]| {
+                leido += d.len() as u64;
+                iguales &= leido <= quedan;
+                if iguales {
+                    match x.lector.igual(d) {
+                        Ok(si) => iguales = si,
+                        Err(e) => disco = Some(e),
+                    }
+                }
+                Ok(())
+            };
+            if self.a_trozos {
+                let n = quedan.min(if self.cable { TROZO_CABLE } else { TROZO } as u64) as u32;
+                self.con.leer(k.1, x.desde, n, x.tam).and_then(|d| mirar(&d))
+            } else {
+                self.con.entero(k.1, &mut mirar)
+            }
+        };
+        x.desde += leido;
+        self.revisado.1 += leido;
+        self.revisado.2 += t.elapsed();
+        if let Some(e) = disco {
+            self.m.ui.detalle(&format!("{}: no se puede leer la copia ({e})", x.c.ruta.display()));
+            self.revisado_uno(&x.c, Resultado::SinLeer);
+            return Ok(false);
+        }
+        match r {
+            Ok(()) => {}
+            Err(Error::Respuesta(o, r)) => {
+                if !self.vistos.contains_key(&k) {
+                    return Ok(false); // lo acaban de borrar en la cámara
+                }
+                let desde = *x.fallando.get_or_insert_with(|| {
+                    self.m.ui.detalle(&format!("{}: la orden 0x{o:04X} devolvió 0x{r:04X}", x.c.fuentes[0].1.nombre));
+                    Instant::now()
+                });
+                let espera = if self.no_lee == Some(k.0) { Duration::from_secs(1) } else { PACIENCIA };
+                if desde.elapsed() < espera && self.a_trozos {
+                    self.comparando = Some(x);
+                    return Ok(true);
+                }
+                self.no_lee = Some(k.0);
+                self.otra_fuente(x.c, Resultado::SinLeer);
+                return Ok(false);
+            }
+            Err(e) => return Err(e),
+        }
+        x.fallando = None;
+        self.no_lee = self.no_lee.filter(|t| *t != k.0);
+        if !iguales || !self.a_trozos && x.desde != x.tam {
+            self.otra_fuente(x.c, Resultado::Distinto);
+        } else if x.desde == x.tam {
+            self.revisado_uno(&x.c, Resultado::Igual);
+        } else {
+            self.comparando = Some(x);
+        }
+        let faltan = self.por_revisar.iter().map(|c| c.tam).sum::<u64>() + self.comparando.as_ref().map_or(0, |x| x.tam - x.desde);
+        let vel = self.revisado.1 as f64 / self.revisado.2.as_secs_f64().max(0.001);
+        self.fase(Fase::Comprobando {
+            hecho: (1.0 - faltan as f64 / self.revisado.0.max(1) as f64).clamp(0.0, 1.0) as f32,
+            segundos: (faltan as f64 / vel.max(5e4)) as u64,
+        });
+        Ok(false)
+    }
+
+    fn abrir_copia(&mut self, c: Copia) -> Res<Option<Comparando>> {
+        let (k, a) = &c.fuentes[0];
+        let (r, d) = if self.puede_tamano { self.con.orden(TAMANO_REAL, &[k.1])? } else { (0, Vec::new()) };
+        let tam = match (r, d.get(..8)) {
+            (OK, Some(b)) => u64::from_le_bytes(b.try_into().unwrap()),
+            _ if a.tam32 != u32::MAX => a.tam32 as u64,
+            _ => 0,
+        };
+        if tam == 0 {
+            self.otra_fuente(c, Resultado::SinLeer);
+            return Ok(None);
+        }
+        // Si no mide lo mismo, no hace falta leerlo
+        match std::fs::metadata(&c.ruta).and_then(|m| Ok((m.len(), Lector::abrir(&c.ruta)?))) {
+            Ok((n, lector)) if n == tam => return Ok(Some(Comparando { c, tam, desde: 0, lector, fallando: None })),
+            Ok(_) => self.revisado_uno(&c, Resultado::Distinto),
+            Err(e) => {
+                self.m.ui.detalle(&format!("{}: no se puede leer la copia ({e})", c.ruta.display()));
+                self.revisado_uno(&c, Resultado::SinLeer);
+            }
+        }
+        Ok(None)
+    }
+
+    /// No ha ido bien con esta tarjeta. Si el archivo está también en la otra, vale con esa.
+    fn otra_fuente(&mut self, mut c: Copia, r: Resultado) {
+        if c.fuentes.len() > 1 {
+            c.fuentes.remove(0);
+            self.por_revisar.push(c);
+        } else {
+            self.revisado_uno(&c, r);
+        }
+    }
+
+    fn revisado_uno(&mut self, c: &Copia, r: Resultado) {
+        let (_, a) = &c.fuentes[0];
+        match r {
+            Resultado::Igual => {}
+            Resultado::Distinto => self.decir(&format!("OJO: {} no es igual en la tarjeta y en el PC ({}).", a.nombre, c.ruta.display())),
+            Resultado::SinLeer => self.decir(&format!("OJO: {} no se ha podido comprobar.", a.nombre)),
+        }
+        if let Some(rev) = cerrojo(&self.m.revisiones).get_mut(&self.id) {
+            rev.apuntar(a, r);
+        }
+    }
+
+    fn acabar_revision(&mut self) {
+        self.revisando = false;
+        let Some(rev) = cerrojo(&self.m.revisiones).remove(&self.id) else { return };
+        let raws: HashSet<&str> = self.raws.iter().map(|r| &*r.nombre).collect();
+        let mut s = Resumen { hora: chrono::Local::now().format("%H:%M").to_string(), ..Default::default() };
+        for (f, ruta) in self.con_su_copia() {
+            let a = &f[0].1;
+            match (ruta, rev.de(a)) {
+                (Some(_), Some(Resultado::Igual)) => s.iguales += 1,
+                (Some(_), Some(Resultado::Distinto)) => s.distintos.push(a.nombre.clone()),
+                (Some(_), _) => s.sin_leer.push(a.nombre.clone()),
+                (None, _) => {
+                    self.m.ui.detalle(&format!("{} está en la tarjeta y no en el PC", a.nombre));
+                    *(if raws.contains(&*a.nombre) { &mut s.raws_fuera } else { &mut s.otros_fuera }) += 1;
+                }
+            }
+        }
+        self.decir(&format!("Tarjeta comprobada: {} iguales, {} distintos, {} sin poder leer, {} que no están en el PC.",
+            s.iguales, s.distintos.len(), s.sin_leer.len(), s.fuera()));
+        self.m.ui.revision(&self.id, Some(Revisando::Fin(s)));
+        self.fase(Fase::AlDia);
     }
 
     fn empezar(&mut self, p: Pendiente) -> Res<Option<EnCurso>> {

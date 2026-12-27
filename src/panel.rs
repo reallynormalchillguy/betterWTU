@@ -1,10 +1,11 @@
 //! Las pantallas del panel. Aquí solo se decide qué se ve y qué se puede pulsar; no sabe nada
 //! de Windows, y por eso se puede probar en cualquier sistema.
 
-use crate::estado::{Estado, Que, Situacion};
+use crate::estado::{Camara, Estado, Que, Situacion};
 use crate::motor::{EstadoRaw, Fase, Raw};
 use crate::pintor::{Color, Img, Letras, Lienzo, Peso, Texto};
 use crate::registro::Ajustes;
+use crate::revision::Revisando;
 use crate::textos::{archivos, cuando, dia_y_hora, duracion, en_ingles, fotos_y_videos, la, quedan, tamano, tr, videos_raw};
 use std::borrow::Cow;
 use std::net::IpAddr;
@@ -35,6 +36,8 @@ pub enum Pantalla {
     Camaras,
     Camara(String),
     Raws(String),
+    /// Resultado de comprobar la tarjeta
+    Revision(String),
     Anadir,
     NoAparece,
     Ajustes,
@@ -75,6 +78,8 @@ pub enum Accion {
     Buscar,
     BuscarVersion,
     Actualizar,
+    /// Comparar la tarjeta con las copias, o dejarlo
+    Comprobar(String, bool),
 }
 
 pub struct Zona {
@@ -391,6 +396,7 @@ impl Panel {
                 Pantalla::Camaras => camaras(&mut d, v),
                 Pantalla::Camara(id) => self.camara(&mut d, v, &id),
                 Pantalla::Raws(id) => raws(&mut d, v, &id, self.pagina),
+                Pantalla::Revision(id) => resultado(&mut d, v, &id),
                 Pantalla::Anadir => anadir(&mut d, v),
                 Pantalla::NoAparece => self.no_aparece(&mut d, v),
                 Pantalla::Ajustes => ajustes(&mut d, v),
@@ -560,6 +566,9 @@ impl Panel {
             let cy = d.fila(videos_raw(&l), "", 100.0);
             d.enlace(340.0, cy, tr("Elegir", "Choose"), Accion::Ir(Pantalla::Raws(id.into())));
         }
+        if let Some(c) = v.e.camaras.iter().find(|c| c.id == id) {
+            comprobacion(d, c);
+        }
         let raw = v.aj.opcion(id, "raw", false);
         let cy = d.fila(tr("Vídeos RAW", "RAW videos"), "", 190.0);
         let a = |si| Accion::AlternarCamara(id.into(), "raw", si);
@@ -653,6 +662,106 @@ impl Panel {
     }
 }
 
+/// Comparar la tarjeta con las copias del PC: el botón, cómo va y cómo salió.
+fn comprobacion(d: &mut D, c: &Camara) {
+    let viva = c.fase != Fase::Fuera;
+    match &c.revision {
+        Some(Revisando::EnMarcha) => {
+            let abajo = match c.fase {
+                Fase::Comprobando { hecho, segundos } => format!("{}, {}", por_ciento(hecho), quedan(segundos).to_lowercase()),
+                Fase::Copiando { .. } => tr("Primero copio lo nuevo", "Copying what's new first").into(),
+                Fase::Fuera => tr("A medias. Sigo cuando vuelva", "Halfway. I'll go on when it's back").into(),
+                _ if c.recibe => tr("A medias. Sigo por cable", "Halfway. I'll go on over USB").into(),
+                _ => tr("Empezando", "Starting").into(),
+            };
+            let cy = d.fila(tr("Comprobando la tarjeta", "Checking the card"), &abajo, 90.0);
+            d.enlace(340.0, cy, tr("Cancelar", "Cancel"), Accion::Comprobar(c.id.clone(), false));
+        }
+        _ if c.recibe && viva => {
+            d.fila(tr("Comprobar tarjeta", "Check card"), tr("Por Wi-Fi no puedo. Conéctala por cable", "Not over Wi-Fi. Connect it over USB"), 0.0);
+        }
+        Some(Revisando::Fin(s)) => {
+            let t = if s.perfecto() { tr("Todo igual, a las", "Everything matches, at") } else { tr("Mira el resultado, a las", "See the result, at") };
+            let cy = d.fila(tr("Tarjeta comprobada", "Card checked"), &format!("{t} {}", s.hora), 60.0);
+            d.enlace(340.0, cy, tr("Ver", "See"), Accion::Ir(Pantalla::Revision(c.id.clone())));
+        }
+        None if viva => {
+            let cy = d.fila(tr("Comprobar tarjeta", "Check card"), tr("Byte a byte, antes de formatear", "Byte by byte, before you format"), 90.0);
+            d.enlace(340.0, cy, tr("Empezar", "Start"), Accion::Comprobar(c.id.clone(), true));
+        }
+        None => {}
+    }
+}
+
+/// Cómo salió la comprobación.
+fn resultado(d: &mut D, v: &Vista, id: &str) {
+    d.cabecera(tr("Tarjeta comprobada", "Card checked").into(), Pantalla::Camara(id.into()));
+    let Some(c) = v.e.camaras.iter().find(|c| c.id == id) else { return };
+    let Some(Revisando::Fin(s)) = &c.revision else {
+        d.y += 8.0;
+        return comprobacion(d, c);
+    };
+    let (gris, ambar, verde) = (d.c.gris, d.c.ambar, d.c.verde);
+    let en = en_ingles();
+    let mut lineas = Vec::new();
+    let nombres = |l: &[String]| {
+        let t = l.iter().take(5).cloned().collect::<Vec<_>>().join(", ");
+        match l.len() {
+            0..=5 => t,
+            n => format!("{t} {} {}", tr("y", "and"), if en_ingles() { format!("{} more", n - 5) } else { format!("{} más", n - 5) }),
+        }
+    };
+    match s.iguales {
+        0 if s.distintos.is_empty() && s.sin_leer.is_empty() => lineas.push((gris, tr("Aún no hay copias que comprobar.", "There are no copies to check yet.").to_string())),
+        0 => {}
+        n => lineas.push((verde, format!("{} {}", archivos(n), match (en, n) {
+            (false, 1) => "igual byte a byte.",
+            (false, _) => "iguales byte a byte.",
+            (true, 1) => "matches byte by byte.",
+            (true, _) => "match byte by byte.",
+        }))),
+    }
+    if !s.distintos.is_empty() {
+        let l = nombres(&s.distintos);
+        lineas.push((ambar, if en {
+            format!("Different on this PC: {l}. If you didn't edit them, delete those copies and I'll offer to copy them again.")
+        } else {
+            format!("Distintos en el PC: {l}. Si no los has editado, borra esas copias y te ofreceré copiarlos otra vez.")
+        }));
+    }
+    if !s.sin_leer.is_empty() {
+        lineas.push((ambar, format!("{} {}.", tr("No he podido leer:", "I couldn't read:"), nombres(&s.sin_leer))));
+    }
+    if s.fuera() > 0 {
+        let r = match (s.raws_fuera, en) {
+            (0, _) => String::new(),
+            (1, false) => "1 vídeo RAW".into(),
+            (n, false) => format!("{n} vídeos RAW"),
+            (1, true) => "1 RAW video".into(),
+            (n, true) => format!("{n} RAW videos"),
+        };
+        let o = if s.otros_fuera > 0 { archivos(s.otros_fuera) } else { String::new() };
+        let y = if r.is_empty() || o.is_empty() { "" } else { tr(" y ", " and ") };
+        lineas.push((ambar, format!("{} {r}{y}{o}.", tr("Solo en la tarjeta, no en el PC:", "Only on the card, not on this PC:"))));
+    }
+    lineas.push((gris, format!("{}, {} {}", c.nombre, tr("a las", "at"), s.hora)));
+    d.y += 10.0;
+    for (color, t) in lineas {
+        d.y += d.parrafo(20.0, d.y, 320.0, (14.0, 20.0), Normal, color, &t) + 12.0;
+    }
+    if c.fase != Fase::Fuera && !c.recibe {
+        d.y += 6.0;
+        d.boton(20.0, 320.0, tr("Comprobar otra vez", "Check again"), false, Accion::Comprobar(id.into(), true));
+        d.y += 52.0;
+    }
+    d.y += 12.0;
+}
+
+fn por_ciento(x: f32) -> String {
+    let n = (x * 100.0) as u32;
+    if en_ingles() { format!("{n}%") } else { format!("{n} %") }
+}
+
 fn principal(d: &mut D, v: &Vista) {
     let c = d.c;
     let s = v.e.situacion();
@@ -711,6 +820,9 @@ fn principal(d: &mut D, v: &Vista) {
         }
         Situacion::Incompatible(n) => d.frase(Some(c.ambar), nombre(n, "no me deja leer la tarjeta", "won't let me read its card"),
             tr("Por Wi-Fi no lo he conseguido. Prueba con el cable USB.", "I couldn't do it over Wi-Fi. Try the USB cable."), 22.0),
+        Situacion::Comprobando { hecho, segundos, .. } => d.frase(Some(c.verde),
+            tr("Comprobando la tarjeta", "Checking the card"),
+            &format!("{}, {}", por_ciento(*hecho), quedan(*segundos).to_lowercase()), 22.0),
         Situacion::Preparando(n) => d.frase(Some(c.verde), nombre(n, "acaba de conectarse", "just connected"),
             tr("Miro qué hay de nuevo", "Checking what's new"), 22.0),
         Situacion::AlDia => {
@@ -758,6 +870,17 @@ fn principal(d: &mut D, v: &Vista) {
             };
             d.y += 14.0;
             d.y += d.parrafo(20.0, d.y, 320.0, (13.0, 18.0), Normal, c.gris, &t);
+        }
+    }
+    if s == Situacion::AlDia {
+        for cam in v.e.conectadas() {
+            let Some(Revisando::Fin(r)) = &cam.revision else { continue };
+            d.y += 12.0;
+            let cy = d.y + 16.0;
+            d.texto(20.0, cy, 270.0, 14.0, Normal, if r.perfecto() { c.verde } else { c.tinta },
+                if r.perfecto() { tr("Tarjeta comprobada: todo igual", "Card checked: everything matches") } else { tr("Tarjeta comprobada", "Card checked") });
+            d.enlace(340.0, cy, tr("Ver", "See"), Accion::Ir(Pantalla::Revision(cam.id.clone())));
+            d.y += 26.0;
         }
     }
     // Los RAW se quedan en la tarjeta, pero se pueden pedir
@@ -951,6 +1074,7 @@ fn camaras(d: &mut D, v: &Vista) {
                         (Some(c.verde), t)
                     }
                     Fase::Grabando | Fase::Ocupada => (Some(c.rojo), tr("Grabando", "Recording").to_string()),
+                    Fase::Comprobando { hecho, .. } => (Some(c.verde), format!("{} {}", tr("Comprobando la tarjeta,", "Checking the card,"), por_ciento(*hecho))),
                     Fase::SinSitio { .. } => (Some(c.ambar), tr("Sin sitio en el disco", "Disk full").to_string()),
                     _ if !v.aj.opcion(id, "copiar", true) => (Some(c.verde), tr("Conectada, sin copiar", "Connected, not copying").to_string()),
                     _ if viva.is_some_and(|c| c.dir.is_none()) => (Some(c.verde), tr("Por cable", "Over USB").to_string()),
@@ -1076,9 +1200,15 @@ pub fn icono(s: &Situacion, pregunta: bool, claro: bool, px: &mut [u32], lado: u
     let mut l = Lienzo::nuevo(px, lado, lado, lado as f32 / 16.0);
     l.limpiar(0);
     let t = if claro { 0xFF1A1D1F } else { 0xFFF1F3F4 };
-    let parte = if let (Situacion::Copiando { cual, total, hecho, .. }, false) = (s, pregunta) {
+    let va = match s {
+        _ if pregunta => None,
+        Situacion::Copiando { cual, total, hecho, .. } => Some(avance(*cual, *total, *hecho)),
+        Situacion::Comprobando { hecho, .. } => Some(*hecho),
+        _ => None,
+    };
+    let parte = if let Some(x) = va {
         l.aro(8.0, 8.0, 6.2, 1.5, 1.0, (t & 0xFFFFFF) | 0x59000000);
-        avance(*cual, *total, *hecho).clamp(0.03, 1.0)
+        x.clamp(0.03, 1.0)
     } else {
         1.0
     };
@@ -1093,7 +1223,7 @@ pub fn icono(s: &Situacion, pregunta: bool, claro: bool, px: &mut [u32], lado: u
         Situacion::SinSitio { .. } | Situacion::NoAcepta(_) | Situacion::SinCarpeta(_) | Situacion::Incompatible(_) => pide(&mut l),
         Situacion::Copiando { .. } => l.circulo(8.0, 8.0, 2.6, c.verde),
         Situacion::Grabando(_) | Situacion::Ocupada(_) => l.circulo(8.0, 8.0, 4.0, c.rojo),
-        Situacion::AlDia | Situacion::Preparando(_) | Situacion::Emparejando(_) => l.circulo(8.0, 8.0, 2.0, t),
+        Situacion::AlDia | Situacion::Preparando(_) | Situacion::Emparejando(_) | Situacion::Comprobando { .. } => l.circulo(8.0, 8.0, 2.0, t),
         Situacion::Esperando => {}
     }
 }
@@ -1108,6 +1238,7 @@ pub fn resumen(e: &Estado) -> String {
         Situacion::Grabando(n) => format!("{n}: {}", tr("grabando", "recording")),
         Situacion::Ocupada(n) => format!("{n}: {}", tr("ocupada", "busy")),
         Situacion::SinCarpeta(_) => tr("No encuentro la carpeta", "I can't find the folder").into(),
+        Situacion::Comprobando { camara, .. } => format!("{camara}: {}", tr("comprobando la tarjeta", "checking the card")),
         Situacion::Preparando(_) | Situacion::Emparejando(_) => tr("Conectando", "Connecting").into(),
         Situacion::NoAcepta(n) => format!("{n}: {}", tr("no acepta este PC", "does not accept this PC")),
         Situacion::Incompatible(n) => format!("{n}: {}", tr("no me deja leer la tarjeta", "won't let me read its card")),

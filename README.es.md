@@ -91,6 +91,7 @@ La excepción es la Z5 por Wi-Fi: ahí [la cámara decide qué envía](#z5-por-w
 - **Vídeo RAW sin llenarte el disco.** Los proxies te llegan enseguida, y tú decides qué hacer con los originales.
 - **Sin repetidos.** Si la misma foto está en las dos tarjetas, la copia una vez. Y recuerda lo que ya copió.
 - **Cuida tus archivos.** betterWTU nunca borra ni escribe nada en la tarjeta, ni pisa archivos de tu PC.
+- **Puede comprobar la tarjeta entera antes de formatear.** *Comprobar tarjeta* vuelve a leerla y la compara byte a byte con las copias de tu PC. Te dice qué es distinto y qué está solo en la tarjeta.
 - **Pequeña.** Un solo archivo de menos de 2 MB, sin un navegador dentro.
 
 ## ¿Funciona con mi cámara?
@@ -132,8 +133,8 @@ Después, para conectar la cámara:
 
 ## Conviene saber
 
-- **Es muy nueva.** Comprueba tus copias antes de formatear una tarjeta.
-- **Tras cada copia comprueba el tamaño,** y en fotos y vídeos normales también el principio del archivo. No lo mira byte a byte, así que un daño por la mitad podría pasar desapercibido.
+- **Es muy nueva.** Antes de formatear una tarjeta, compruébala y abre algunas de tus copias.
+- **Tras cada copia comprueba el tamaño,** y en fotos y vídeos normales también el principio del archivo. Para mirar cada byte, usa *Comprobar tarjeta* en la página de la cámara (desde la versión 0.5.0). Tarda más o menos lo mismo que copiar. Con la Z5, por cable.
 - **Si una copia se corta, sigue desde un punto seguro:** lo último que ya se había asegurado de tener en tu disco.
 - **La velocidad por Wi-Fi parece depender sobre todo de la cámara,** no de tu router.
 - **Solo habla con tu cámara, dentro de tu red.** Sin cuentas, sin nube y sin telemetría. Solo sale a internet si pulsas **Buscar actualización**, para preguntar a GitHub por la última versión. Si actualizas, compara la descarga con el tamaño y el SHA-256 publicados en GitHub, y si no coinciden no la instala.

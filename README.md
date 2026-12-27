@@ -91,6 +91,7 @@ The Z5 over Wi-Fi is the exception: there, [the camera decides what to send](#z5
 - **RAW video without filling your disk.** You get the light proxies right away, and decide what to do with the big originals.
 - **No duplicates.** With the same photo on both cards, it copies it once. It also remembers what it already copied.
 - **It looks after your files.** betterWTU never deletes or writes anything on the card, and never overwrites a file on your PC.
+- **It can check a whole card before you format it.** *Check card* reads the card again and compares it byte by byte with the copies on your PC. It tells you what is different and what is only on the card.
 - **Small.** One file under 2 MB, with no browser inside.
 
 ## Does it work with my camera?
@@ -132,8 +133,8 @@ Then, to connect the camera:
 
 ## Good to know
 
-- **It is young.** Check your copies before formatting a card.
-- **After each copy it checks the size,** and in photos and regular videos also the start of the file. It does not check every byte, so damage in the middle could go unnoticed.
+- **It is young.** Before formatting a card, check it and open a few of your copies.
+- **After each copy it checks the size,** and in photos and regular videos also the start of the file. To check every byte, use *Check card* on the camera's page (from version 0.5.0). It takes about as long as copying. For the Z5, use the cable.
 - **If a copy is cut off, it carries on from a safe point:** the last part it had already made sure was on your disk.
 - **Copying speed over Wi-Fi seems to depend mostly on the camera,** not on your router.
 - **It only talks to your camera, on your own network.** No account, no cloud, no telemetry. It goes online only when you press **Check for updates**, to ask GitHub for the latest version. If you update, it checks the download against the size and SHA-256 published on GitHub, and does not install it if they don't match.

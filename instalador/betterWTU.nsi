@@ -1,6 +1,6 @@
 ; Instalador de betterWTU. Solo para el usuario actual, sin permisos de administrador.
 ; Compilar desde la carpeta del proyecto:
-;   makensis -INPUTCHARSET UTF8 -DVERSION=0.4.0 -DEXE=ruta/betterWTU.exe -DSALIDA=betterWTU-setup.exe -NOCD instalador/betterWTU.nsi
+;   makensis -INPUTCHARSET UTF8 -DVERSION=0.5.0 -DEXE=ruta/betterWTU.exe -DSALIDA=betterWTU-setup.exe -NOCD instalador/betterWTU.nsi
 Unicode true
 RequestExecutionLevel user
 ; Sin comprimir: ocupa poco y el antivirus puede ver lo que lleva dentro

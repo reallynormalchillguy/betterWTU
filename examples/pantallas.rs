@@ -129,6 +129,28 @@ fn main() {
         pintar(&c, &aj, true, true, &mut p);
         c.fase("ZR#1", "ZR", Fase::AlDia);
         pintar(&c, &aj, true, true, &mut p);
+        // Comprobar la tarjeta: sin hacer, en marcha y los resultados
+        use betterwtu::revision::{Resumen, Revisando};
+        let hora = || "13:40".to_string();
+        let l = |n: &[u32]| n.iter().map(|n| format!("DSC_0{n}.NEF")).collect::<Vec<_>>();
+        c.revision("ZR#1", Some(Revisando::EnMarcha));
+        c.fase("ZR#1", "ZR", Fase::Comprobando { hecho: 0.41, segundos: 700 });
+        pintar(&c, &aj, true, true, &mut p);
+        p.ir(Pantalla::Camara("ZR#1".into()));
+        pintar(&c, &aj, true, true, &mut p);
+        c.fase("ZR#1", "ZR", Fase::AlDia);
+        c.revision("ZR#1", Some(Revisando::Fin(Resumen { iguales: 143, hora: hora(), ..Default::default() })));
+        pintar(&c, &aj, true, true, &mut p);
+        p.ir(Pantalla::Revision("ZR#1".into()));
+        pintar(&c, &aj, true, true, &mut p);
+        p.ir(Pantalla::Camara("ZR#1".into()));
+        c.revision("ZR#1", Some(Revisando::Fin(Resumen { iguales: 143, distintos: l(&[329, 330, 331, 332, 333, 334, 335]), sin_leer: l(&[340]), raws_fuera: 8, otros_fuera: 1, hora: hora() })));
+        pintar(&c, &aj, true, true, &mut p);
+        p.ir(Pantalla::Revision("ZR#1".into()));
+        pintar(&c, &aj, true, true, &mut p);
+        p.ir(Pantalla::Principal);
+        pintar(&c, &aj, true, true, &mut p);
+        c.revision("ZR#1", None);
         c.borrados("ZR#1", "ZR", 12);
         pintar(&c, &aj, true, true, &mut p);
         c.quitar_borrados("ZR#1");

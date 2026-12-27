@@ -523,6 +523,7 @@ impl Ui {
             Situacion::Copiando { cual, total, hecho, .. } => {
                 100 + (crate::panel::avance(*cual, *total, *hecho) * 24.0) as u32
             }
+            Situacion::Comprobando { hecho, .. } => 200 + (hecho * 24.0) as u32,
         };
         if pregunta {
             clave = 4;
@@ -587,7 +588,11 @@ impl Ui {
                 }
                 Aviso::SinSitio => self.globo(tr("No queda sitio en el disco", "The disk is full"),
                     tr("Los archivos siguen en la cámara.", "Your files are still on the camera.")),
-                Aviso::Pregunta => {}
+                Aviso::Comprobada { camara, bien } if self.ventana.get().is_null() => {
+                    let t = format!("{camara}: {}", tr("tarjeta comprobada", "card checked"));
+                    self.globo(&t, if bien { tr("Todo está en el PC y es igual.", "Everything is on this PC and matches.") } else { tr("Ábreme para ver el resultado.", "Open me to see the result.") });
+                }
+                Aviso::Pregunta | Aviso::Comprobada { .. } => {}
                 Aviso::Borrados(n) if self.ventana.get().is_null() => {
                     let t = match (en_ingles(), n) {
                         (false, 1) => "Falta en el PC 1 archivo que ya copié".into(),
