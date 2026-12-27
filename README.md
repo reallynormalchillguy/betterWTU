@@ -33,7 +33,7 @@ Pictures\Nikon\
 
 ### Over Wi-Fi
 
-The same, without the cable. You only pair the camera the first time.
+The same, without the cable. You only pair the camera the first time. The Z5 works a little differently: [see here](#z5-over-wi-fi).
 
 <table>
 <tr>

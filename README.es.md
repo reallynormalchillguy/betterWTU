@@ -33,7 +33,7 @@ Imágenes\Nikon\
 
 ### Por Wi-Fi
 
-Lo mismo, sin cable. Solo hay que emparejar la cámara la primera vez.
+Lo mismo, sin cable. Solo hay que emparejar la cámara la primera vez. La Z5 tiene sus particularidades: [míralas aquí](#z5-por-wi-fi).
 
 <table>
 <tr>
