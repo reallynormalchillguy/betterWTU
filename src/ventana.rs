@@ -858,6 +858,16 @@ impl Ui {
                     Accion::AbrirCarpeta => abrir(&self.app.carpeta()),
                     Accion::Abrir(r) => abrir(&r),
                     Accion::Inicio(si) => poner_arranque(si),
+                    Accion::BuscarVersion => self.app.buscar_version(),
+                    Accion::Actualizar => {
+                        // Suelta no se cambia sola: puede estar en cualquier sitio
+                        let instalada = std::env::current_exe().is_ok_and(|r| r.with_file_name("desinstalar.exe").exists());
+                        if instalada {
+                            self.app.actualizar();
+                        } else {
+                            abrir(Path::new(crate::actualizar::PAGINA));
+                        }
+                    }
                     Accion::Renombrar(id, n) => {
                         let bien = self.app.renombrar(&id, &n);
                         let mut p = self.panel.borrow_mut();
@@ -1139,11 +1149,12 @@ fn mensaje(t: &str) {
 
 pub fn correr() -> i32 {
     // Opciones solo para pruebas
-    let (mut datos, mut fijas, mut carpeta, mut args) = (None, Vec::new(), None, std::env::args().skip(1));
+    let (mut datos, mut fijas, mut carpeta, mut novedades, mut args) = (None, Vec::new(), None, None, std::env::args().skip(1));
     while let Some(a) = args.next() {
         match (&*a, args.next()) {
             ("--datos", Some(v)) => datos = Some(PathBuf::from(v)),
             ("--carpeta", Some(v)) => carpeta = Some(PathBuf::from(v)),
+            ("--novedades", Some(v)) => novedades = v.parse::<u16>().ok(),
             ("--ip", Some(v)) => fijas.extend(v.parse::<IpAddr>()),
             _ => {}
         }
@@ -1173,6 +1184,9 @@ pub fn correr() -> i32 {
             return 2;
         }
     };
+    if let Some(p) = novedades {
+        *cerrojo(&app.origen) = crate::actualizar::Origen::local(p);
+    }
     {
         let mut aj = cerrojo(&app.ajustes);
         if let Some(c) = carpeta {

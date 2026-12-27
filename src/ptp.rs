@@ -50,6 +50,9 @@ pub const BIT_GRABANDO: u32 = 1 << 10;
 pub const OK: u16 = 0x2001;
 pub const NO_SABE: u16 = 0x2005;
 pub const SESION_YA_ABIERTA: u16 = 0x201E;
+/// La Z5 la da cuando interrumpe un envío, por ejemplo al hacer una foto. Ya no se recupera
+/// hasta volver a conectar.
+pub const CANCELADA: u16 = 0x201F;
 pub const ACCESO_DENEGADO: u16 = 0x200F;
 pub const TARJETA_NO_VALIDA: u16 = 0x2008;
 pub const TARJETA_NO_DISPONIBLE: u16 = 0x2013;

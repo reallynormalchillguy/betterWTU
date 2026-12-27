@@ -1,6 +1,6 @@
 ; Instalador de betterWTU. Solo para el usuario actual, sin permisos de administrador.
 ; Compilar desde la carpeta del proyecto:
-;   makensis -INPUTCHARSET UTF8 -DVERSION=0.3.3 -DEXE=ruta/betterWTU.exe -DSALIDA=betterWTU-setup.exe -NOCD instalador/betterWTU.nsi
+;   makensis -INPUTCHARSET UTF8 -DVERSION=0.4.0 -DEXE=ruta/betterWTU.exe -DSALIDA=betterWTU-setup.exe -NOCD instalador/betterWTU.nsi
 Unicode true
 RequestExecutionLevel user
 ; Sin comprimir: ocupa poco y el antivirus puede ver lo que lleva dentro
@@ -9,6 +9,7 @@ ManifestDPIAware true
 !include MUI2.nsh
 !include nsDialogs.nsh
 !include LogicLib.nsh
+!include FileFunc.nsh
 !include WinMessages.nsh
 !include x64.nsh
 
@@ -76,6 +77,7 @@ LangString BORRAR_DATOS ${LANG_ENGLISH} "Also delete the settings, paired camera
 
 Var Casilla
 Var ConWindows
+Var Abrir
 
 ; La cierra con educación, para que se despida de las cámaras, y espera a que acabe del todo.
 !macro CERRAR
@@ -101,12 +103,33 @@ Function .onInit
     MessageBox MB_OK|MB_ICONSTOP "$(NO_64)" /SD IDOK
     Abort
   ${EndIf}
+  ; Lo pone la propia app al actualizarse: que la vuelva a abrir
+  StrCpy $Abrir 0
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/ABRIR" $1
+  ${IfNot} ${Errors}
+    StrCpy $Abrir 1
+  ${EndIf}
   ; Si ya se abría con Windows, desde donde fuera, que siga igual
   StrCpy $ConWindows 0
   ReadRegStr $0 HKCU "${ARRANQUE}" "betterWTU"
   ${If} $0 != ""
     StrCpy $ConWindows 1
   ${EndIf}
+FunctionEnd
+
+Function Volver
+  ${If} $Abrir = 1
+  ${AndIf} ${FileExists} "$INSTDIR\betterWTU.exe"
+    Exec '"$INSTDIR\betterWTU.exe"'
+  ${EndIf}
+FunctionEnd
+Function .onInstSuccess
+  Call Volver
+FunctionEnd
+Function .onInstFailed
+  Call Volver
 FunctionEnd
 
 Function PaginaInicio
@@ -176,6 +199,7 @@ Section Uninstall
     Delete "$LOCALAPPDATA\betterWTU\ajustes.json"
     Delete "$LOCALAPPDATA\betterWTU\ajustes.tmp"
     Delete "$LOCALAPPDATA\betterWTU\copiados.jsonl"
+    Delete "$LOCALAPPDATA\betterWTU\actualizacion.exe"
     Delete "$LOCALAPPDATA\betterWTU\informe.txt"
     Delete "$LOCALAPPDATA\betterWTU\informe_anterior.txt"
     RMDir "$LOCALAPPDATA\betterWTU"

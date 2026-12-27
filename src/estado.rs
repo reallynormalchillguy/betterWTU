@@ -70,6 +70,8 @@ pub struct Estado {
     pub direccion: Option<(IpAddr, Option<bool>)>,
     /// Se ha dicho que el código es el mismo; falta aceptar en la cámara
     pub emparejando: Option<(String, Instant)>,
+    /// Si hay una versión nueva y cómo va
+    pub novedad: crate::actualizar::Novedad,
     /// No se puede guardar en la carpeta elegida
     pub sin_carpeta: Option<String>,
 }

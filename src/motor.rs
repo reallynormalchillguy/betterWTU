@@ -1080,7 +1080,7 @@ impl Visita<'_> {
                         self.m.ui.detalle(&format!("{}: la orden 0x{o:04X} devolvió 0x{r:04X}", e.p.fuentes[0].1.nombre));
                         Instant::now()
                     });
-                    if desde.elapsed() > PACIENCIA {
+                    if r == CANCELADA || desde.elapsed() > PACIENCIA {
                         return Err(Error::Conexion(format!("la cámara ha interrumpido el envío de {}. Vuelvo a conectar y sigo", e.p.fuentes[0].1.nombre)));
                     }
                     self.con.aviso(Duration::from_millis(500));

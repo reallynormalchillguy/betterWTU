@@ -116,6 +116,11 @@ def z5_corte_enviando(d,ip):
     z=z5_que_envia(ip); z.lento=.2; z.enviar(7,"DSC_1.MOV",200*MB); m=Motor(d,z); time.sleep(6); z.apagar(); m.espera("Desconectada"); assert z.enviadas==[] and not [a for a in archivos(d) if ".a_medias" not in a],(z.enviadas,archivos(d))
     z.cola=[7]; z.libres=set(); z.lento=0; time.sleep(1); z.encender(); m.espera("Sigo con DSC_1.MOV",seg=40); m.espera("Copiado DSC_1.MOV"); m.espera("Todo al día"); assert z.enviadas==[7]; m.parar(); bien(d,D+"Z5/Vídeo/DSC_1.MOV","DSC_1.MOV",200*MB); assert z.leidos<=212*MB,z.leidos/MB; return z
 @prueba
+def z5_interrumpe_el_envio(d,ip):
+    """Al hacer una foto, la Z5 corta el envío y no se recupera hasta volver a conectar: que no se espere de más."""
+    z=z5_que_envia(ip); z.interrumpe=2; z.enviar(7,"DSC_1.NEF",28*MB+3); t=time.time(); m=Motor(d,z); m.espera("Copiado DSC_1.NEF",seg=40); t=time.time()-t; assert t<16 and z.sesiones==3,(t,z.sesiones)
+    m.espera("Todo al día"); m.parar(); assert z.enviadas==[7] and "Sigo con DSC_1.NEF" in m.t and z.leidos<=29*MB; z.libres=set(); bien(d,D+"Z5/Fotos/DSC_1.NEF","DSC_1.NEF",28*MB+3); return z
+@prueba
 def z5_se_apaga_esperando(d,ip):
     z=z5_que_envia(ip); m=Motor(d,z); m.espera("recibo las fotos"); time.sleep(1); z.apagar(); m.espera("Desconectada"); z.encender(); z.enviar(7,"DSC_1.JPG",MB); m.espera("Copiado DSC_1.JPG",seg=40); m.parar(); return z
 @prueba

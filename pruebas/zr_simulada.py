@@ -22,6 +22,7 @@ class Camara:
         s.niega_modo=False; s.pregunta_en_espera=False
         s.niega=False        # como la Z6 original por Wi-Fi: enseña la lista, pero no los archivos
         s.cola=[]; s.libres=set(); s.enviadas=[]; s.colgada=False; s.esperando=False   # envíos: por mandar, abiertos y confirmados
+        s.interrumpe=0       # cuántos envíos cortará: hasta volver a conectar, no se recupera
         s.minis={}           # nombre -> JPEG
         s.arch={}            # (tarjeta, numero) -> (nombre, formato, tamaño, fecha)
         s.log=[]; s.errores=[]; s.grabando=False; s.tarjeta_mala=None; s.leidos=0; s.sesiones=0; s.despedidas=0
@@ -68,7 +69,7 @@ class Camara:
         l,t=struct.unpack("<II",ex(8)); return t,ex(l-8)
     def tx(s,c,t,d=b""): c.sendall(struct.pack("<II",8+len(d),t)+d)
     def atender(s,c):
-        num=None
+        num=None; cortado=False
         try:
             t,d=s.rx(c)
             if t==3:
@@ -78,7 +79,7 @@ class Camara:
             assert t==1; g=d[:16]
             if s.colgada: return
             if not s.empareja and s.guids is not None and g not in s.guids: s.tx(c,5,struct.pack("<I",1)); return
-            s.n+=1; yo=s.n; app=False; s.sesiones+=1
+            s.n+=1; yo=s.n; app=cortado=False; s.sesiones+=1
             s.tx(c,2,struct.pack("<I",yo)+b"C"*16+"NIKON_ZR\0".encode("utf-16-le")+struct.pack("<I",0x10000))
             while True:
                 t,d=s.rx(c)
@@ -143,7 +144,9 @@ class Camara:
                     elif op in PARTES:
                         n,f,z,_=s.arch[k]
                         if s.grabando: s.errores.append("leyó mientras grababa")
-                        if s.tarjeta_mala==k[0]: r=0x2002
+                        if s.interrumpe and p[1]>=4*2**20: s.interrumpe-=1; cortado=True
+                        if cortado: r=0x201F
+                        elif s.tarjeta_mala==k[0]: r=0x2002
                         else:
                             if op==0x101B: assert z<=0xFFFFFFFF; off,cnt=p[1],p[2]
                             else: off,cnt=p[1]|p[2]<<32,p[3]|p[4]<<32
@@ -157,7 +160,9 @@ class Camara:
         except (EOFError,OSError): pass
         except AssertionError as e: s.errores.append("assert línea %d"%e.__traceback__.tb_lineno)
         finally:
-            if num is None and s.libres and s.a_medias(): s.colgada=True
+            # Si se pierde la conexión a medias se queda colgada. Si el corte lo hizo ella (0x201F), al volver a entrar lo ofrece otra vez (visto en la Z5 real)
+            if cortado: s.cola[:0]=sorted(s.libres); s.libres=set()
+            elif num is None and s.libres and s.a_medias(): s.colgada=True
             if num: s.canales.pop(num,None)
             try: c.close()
             except OSError: pass

@@ -116,8 +116,8 @@ Por Wi-Fi, la Z5 no deja que el PC lea su tarjeta. Las fotos las envía ella, y 
 
 Necesitas Windows 10 u 11 de 64 bits. [Descarga una de las dos](../../releases/latest); la app es la misma:
 
-- **`betterWTU-setup.exe`** la instala solo para ti, sin permisos de administrador, y la añade al menú Inicio. Para actualizar, abre el nuevo encima.
-- **`betterWTU.exe`** funciona sin instalar. Va bien para probarla.
+- **`betterWTU-setup.exe`** la instala solo para ti, sin permisos de administrador, y la añade al menú Inicio. Se actualiza desde la propia app: **Ajustes > Buscar actualización**.
+- **`betterWTU.exe`** funciona sin instalar. Va bien para probarla. Para actualizarla, descarga la nueva.
 
 **Windows puede avisarte.** La app es nueva y no está firmada. Si sale "Windows protegió su PC", es porque Windows aún no la conoce. Si tu antivirus dice que es un *virus*, no lo apagues: [mándame el nombre exacto que le da](../../issues/new/choose).
 
@@ -131,7 +131,7 @@ Después, para conectar la cámara:
 - **Es muy nueva.** Comprueba tus copias antes de formatear una tarjeta.
 - **Tras cada copia mira el tamaño y el principio del archivo,** no byte a byte.
 - **La velocidad por Wi-Fi parece depender sobre todo de la cámara,** no de tu router.
-- **Solo habla con tu cámara, dentro de tu red.** Sin cuentas, sin nube y sin estadísticas.
+- **Solo habla con tu cámara, dentro de tu red.** Sin cuentas, sin nube y sin estadísticas. Solo sale a internet si pulsas **Buscar actualización**, para preguntar a GitHub por la última versión.
 - Los ajustes y la lista de lo ya copiado están en `%LOCALAPPDATA%\betterWTU`. `ajustes.json` y `copiados.jsonl` llevan el número de serie de tu cámara, así que no los publiques. El informe, `informe.txt`, no lo lleva.
 
 ## Ayudar

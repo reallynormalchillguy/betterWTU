@@ -1,6 +1,7 @@
 //! Lo que hace la app por dentro, sin ventana: arrancar el motor, volver a arrancarlo al
 //! cambiar de carpeta y aplicar los ajustes.
 
+use crate::actualizar::{self, Fallo, Novedad, Origen};
 use crate::almacen::Almacen;
 use crate::estado::Central;
 use crate::mdns::Anuncio;
@@ -23,6 +24,9 @@ pub struct App {
     salir: AtomicBool,
     hilo: Mutex<Option<JoinHandle<()>>>,
     fijas: Mutex<Vec<Anuncio>>,
+    /// Donde se deja el instalador de la versión nueva
+    descarga: PathBuf,
+    pub origen: Mutex<Origen>,
 }
 
 pub fn carpeta_normal() -> PathBuf {
@@ -42,6 +46,16 @@ fn a_mano(ip: IpAddr) -> Anuncio {
     Anuncio { instancia: format!("ip {dir}"), dir, empareja: false }
 }
 
+impl From<Fallo> for Novedad {
+    fn from(f: Fallo) -> Self {
+        match f {
+            Fallo::SinRespuesta => Novedad::SinRespuesta,
+            Fallo::NoCoincide => Novedad::NoCoincide,
+            Fallo::NoInstalada => Novedad::NoInstalada,
+        }
+    }
+}
+
 impl App {
     /// `junto` es la carpeta del programa: si allí están los datos del motor de consola, se
     /// aprovechan para no volver a emparejar ni a copiar lo mismo.
@@ -56,6 +70,18 @@ impl App {
                 }
             }
         }
+        // El instalador de la última actualización ya no hace falta, pero puede estar aún cerrándose
+        let sobra = datos.join("actualizacion.exe");
+        if sobra.exists() {
+            std::thread::spawn(move || {
+                for _ in 0..20 {
+                    std::thread::sleep(std::time::Duration::from_millis(500));
+                    if std::fs::remove_file(&sobra).is_ok() {
+                        break;
+                    }
+                }
+            });
+        }
         let ajustes = Ajustes::abrir(&datos.join("ajustes.json"), &[])?;
         let mut dirs: Vec<Anuncio> = fijas.into_iter().map(a_mano).collect();
         dirs.extend(ajustes.lista("direcciones").iter().filter_map(|t| t.parse().ok()).map(a_mano));
@@ -67,6 +93,8 @@ impl App {
             salir: AtomicBool::new(false),
             hilo: Mutex::new(None),
             fijas: Mutex::new(dirs),
+            descarga: datos.join("actualizacion.exe"),
+            origen: Default::default(),
         }))
     }
 
@@ -233,6 +261,59 @@ impl App {
         true
     }
 
+    /// Mira si hay una versión nueva, en otro hilo.
+    pub fn buscar_version(self: &Arc<Self>) {
+        self.central.cambiar(|e| e.novedad = Novedad::Mirando);
+        let yo = self.clone();
+        std::thread::spawn(move || {
+            let r = actualizar::buscar(&cerrojo(&yo.origen).clone());
+            yo.central.apuntar(&match &r {
+                Ok(Some(v)) => format!("Hay una versión nueva: {}.", v.numero),
+                Ok(None) => format!("La {} es la última versión.", actualizar::VERSION),
+                Err(f) => format!("No se pudo mirar si hay una versión nueva ({f:?})."),
+            });
+            yo.central.cambiar(|e| e.novedad = match r {
+                Ok(Some(v)) => Novedad::Hay(v),
+                Ok(None) => Novedad::YaEsLaUltima,
+                Err(f) => f.into(),
+            });
+        });
+    }
+
+    /// Baja la versión nueva y abre su instalador, que cierra esta app, la cambia y la vuelve a abrir.
+    pub fn actualizar(self: &Arc<Self>) {
+        let v = self.central.cambiar(|e| match std::mem::replace(&mut e.novedad, Novedad::Bajando(0)) {
+            Novedad::Hay(v) => Some(v),
+            otra => {
+                e.novedad = otra;
+                None
+            }
+        });
+        let Some(v) = v else { return };
+        let yo = self.clone();
+        std::thread::spawn(move || {
+            let mut antes = 0;
+            let r = actualizar::bajar(&v, &yo.descarga, &mut |n| {
+                if n != antes {
+                    antes = n;
+                    yo.central.cambiar(|e| e.novedad = Novedad::Bajando(n));
+                }
+            });
+            let r = r.and_then(|_| {
+                yo.central.apuntar(&format!("Cambio la {} por la {}.", actualizar::VERSION, v.numero));
+                yo.central.cambiar(|e| e.novedad = Novedad::Instalando);
+                std::process::Command::new(&yo.descarga).args(["/S", "/ABRIR"]).status().ok();
+                // Si ha ido bien, esta app ya se ha cerrado y aquí no se llega
+                Err::<(), _>(Fallo::NoInstalada)
+            });
+            if let Err(f) = r {
+                yo.central.apuntar(&format!("No se pudo actualizar ({f:?})."));
+                let _ = std::fs::remove_file(&yo.descarga);
+                yo.central.cambiar(|e| e.novedad = f.into());
+            }
+        });
+    }
+
     /// Han enchufado o quitado algo.
     pub fn mirar_cables(&self) {
         self.con_motor(|m| {
@@ -250,7 +331,10 @@ impl App {
     /// Para y espera a que se despida de las cámaras.
     pub fn cerrar(&self, espera: Duration) {
         self.salir.store(true, Ordering::Relaxed);
-        self.con_motor(|m| m.parar.store(true, Ordering::Relaxed));
+        self.con_motor(|m| {
+            m.parar.store(true, Ordering::Relaxed);
+            m.llamar(); // que no espere a la siguiente búsqueda
+        });
         let Some(h) = cerrojo(&self.hilo).take() else { return };
         let t = Instant::now();
         while !h.is_finished() && t.elapsed() < espera {

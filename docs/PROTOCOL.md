@@ -32,7 +32,7 @@ Files come oldest first. The low 14 bits of the handle are the photo number: `0x
 
 Recording works while connected over Wi-Fi, without writing `0xD1F0`. Speed: usually 2.2 to 3.6 MB/s, and 0.4 to 0.5 MB/s for three photos in a row, taken in another room, far from the router.
 
-Sometimes `0x101B` answers `0x201F` (transaction cancelled) in the middle of a file. It did not recover within that session in any of the six times we saw it. Reconnecting and carrying on from the same point works.
+Sometimes `0x101B` answers `0x201F` (transaction cancelled) in the middle of a file. It did not recover within that session in any of the six times we saw it. Reconnecting and carrying on from the same point works: the camera offers the same file again through `0x9010`.
 
 ## ZR over USB
 

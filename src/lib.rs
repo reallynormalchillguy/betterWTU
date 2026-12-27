@@ -1,5 +1,6 @@
 //! betterWTU: recibe por Wi-Fi las fotos y vídeos de cámaras Nikon Z y los ordena en el PC.
 
+pub mod actualizar;
 pub mod almacen;
 pub mod app;
 pub mod estado;

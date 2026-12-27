@@ -73,6 +73,8 @@ pub enum Accion {
     Renombrar(String, String),
     Probar(IpAddr),
     Buscar,
+    BuscarVersion,
+    Actualizar,
 }
 
 pub struct Zona {
@@ -1047,6 +1049,23 @@ fn ajustes(d: &mut D, v: &Vista) {
     let cy = d.fila(tr("Idioma", "Language"), "", 180.0);
     let en = crate::textos::en_ingles();
     d.par(cy, ("Español", Accion::Ingles(false)), ("English", Accion::Ingles(true)), !en);
+    use crate::actualizar::{Novedad, VERSION};
+    let titulo = format!("{} {VERSION}", tr("Versión", "Version"));
+    let (abajo, boton) = match &v.e.novedad {
+        Novedad::SinMirar => (String::new(), Some((tr("Buscar actualización", "Check for updates"), Accion::BuscarVersion))),
+        Novedad::Mirando => (tr("Mirando si hay una nueva", "Checking for a new one").into(), None),
+        Novedad::YaEsLaUltima => (tr("Es la última", "It's the latest").into(), Some((tr("Volver a mirar", "Check again"), Accion::BuscarVersion))),
+        Novedad::Hay(n) => (format!("{} {}", tr("Hay una nueva, la", "There is a new one,"), n.numero), Some((tr("Actualizar", "Update"), Accion::Actualizar))),
+        Novedad::Bajando(n) => (format!("{} {n} %", tr("Descargando la nueva,", "Downloading the new one,")), None),
+        Novedad::Instalando => (tr("Se cierra y vuelve en unos segundos", "Closing, back in a few seconds").into(), None),
+        Novedad::SinRespuesta => (tr("GitHub no contesta", "GitHub doesn't answer").into(), Some((tr("Reintentar", "Try again"), Accion::BuscarVersion))),
+        Novedad::NoInstalada => (tr("No se ha podido instalar", "It could not be installed").into(), Some((tr("Reintentar", "Try again"), Accion::BuscarVersion))),
+        Novedad::NoCoincide => (tr("Llegó mal, no instalada", "Damaged, not installed").into(), Some((tr("Reintentar", "Try again"), Accion::BuscarVersion))),
+    };
+    let cy = d.fila(titulo, &abajo, if boton.is_some() { 145.0 } else { 0.0 });
+    if let Some((t, a)) = boton {
+        d.enlace(340.0, cy, t, a);
+    }
     d.texto(20.0, d.y + 19.0, 320.0, 13.0, Normal, d.c.gris, tr("Nunca borro nada de la cámara", "I never delete anything on the camera"));
     d.y += 44.0;
 }

@@ -116,8 +116,8 @@ Over Wi-Fi, the Z5 does not let the PC read its card. It sends the photos itself
 
 You need 64-bit Windows 10 or 11. [Download one of the two](../../releases/latest); the app inside is the same:
 
-- **`betterWTU-setup.exe`** installs it just for you, without administrator rights, and adds it to the Start menu. To update, run the new one on top.
-- **`betterWTU.exe`** runs without installing. Good for trying it out.
+- **`betterWTU-setup.exe`** installs it just for you, without administrator rights, and adds it to the Start menu. It can update itself: **Settings > Check for updates**.
+- **`betterWTU.exe`** runs without installing. Good for trying it out. To update, download the new one.
 
 **Windows may warn you.** The app is new and not signed. If you see "Windows protected your PC", it is because Windows doesn't know it yet. If your antivirus says it is a *virus*, don't turn the antivirus off: [send me the exact name it gives](../../issues/new/choose).
 
@@ -131,7 +131,7 @@ Then, to connect the camera:
 - **It is young.** Check your copies before formatting a card.
 - **After each copy it checks the size and the start of the file,** not every byte.
 - **Copying speed over Wi-Fi seems to depend mostly on the camera,** not on your router.
-- **It only talks to your camera, on your own network.** No account, no cloud, no statistics.
+- **It only talks to your camera, on your own network.** No account, no cloud, no statistics. It goes online only when you press **Check for updates**, to ask GitHub for the latest version.
 - Settings and the list of copied files are in `%LOCALAPPDATA%\betterWTU`. `ajustes.json` and `copiados.jsonl` contain your camera's serial number, so don't publish them. The report, `informe.txt`, doesn't.
 
 ## Help

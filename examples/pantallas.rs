@@ -147,6 +147,11 @@ fn main() {
         p.ir(Pantalla::Ajustes);
         p.foco = Some(2);
         pintar(&c, &aj, true, true, &mut p);
+        use betterwtu::actualizar::{Novedad::*, Version};
+        for n in [YaEsLaUltima, Hay(Version::de_muestra("0.5.0")), Bajando(47), Instalando, NoCoincide, SinRespuesta] {
+            c.cambiar(|e| e.novedad = n);
+            pintar(&c, &aj, true, true, &mut p);
+        }
     }
     // Los iconos, ampliados y a su tamaño
     use betterwtu::estado::Situacion::*;

@@ -37,7 +37,7 @@ On Linux, with Rust, `mingw-w64` and `nsis`:
 ```sh
 rustup target add x86_64-pc-windows-gnu
 cargo build --release --target x86_64-pc-windows-gnu --bin betterWTU
-makensis -INPUTCHARSET UTF8 -NOCD -DVERSION=0.3.3 \
+makensis -INPUTCHARSET UTF8 -NOCD -DVERSION=0.4.0 \
   -DEXE=target/x86_64-pc-windows-gnu/release/betterWTU.exe \
   -DSALIDA=betterWTU-setup.exe instalador/betterWTU.nsi
 ```
