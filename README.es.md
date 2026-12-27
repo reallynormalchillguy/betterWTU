@@ -15,7 +15,7 @@ Hice esta app porque necesitaba Wireless Transmitter Utility (WTU), el programa 
 
 ### Por Wi-Fi
 
-Solo hay que emparejar la cámara la primera vez. La Z5 tiene sus particularidades: [míralas aquí](#z5-por-wi-fi).
+Solo hay que emparejar la cámara la primera vez. La Z5 tiene sus particularidades: en la mía, además, hay que activar el Wi-Fi de la cámara cada vez que se enciende ([más abajo](#z5-por-wi-fi)). Con el cable no hace falta.
 
 <table>
 <tr>
@@ -112,7 +112,7 @@ Por Wi-Fi, la Z5 no deja que el PC lea su tarjeta. Las fotos las envía ella, y 
 - **Fotos nuevas:** pon **Connect to PC > Options > Auto send** en On.
 - **Fotos antiguas y vídeos:** márcalos en la cámara, al reproducirlos.
 - **La tarjeta entera:** usa el cable.
-- **Mira "Delete after send".** Si está activado, la *cámara* borra de la tarjeta cada foto que ya ha enviado.
+- **Deja "Delete after send" apagado.** Si está activado, la *cámara* borra de la tarjeta cada foto que ya ha enviado, y la única copia que queda es la de tu PC.
 - **Si no vuelve a conectarse después de cerrar betterWTU,** apaga y enciende el Wi-Fi de la cámara. A mi Z5 no le ha hecho falta de momento, pero a una cámara parecida, la Z6, sí.
 - **En mi Z5, el Wi-Fi está apagado cada vez que se enciende la cámara.** No he encontrado cómo cambiarlo.
 
@@ -133,9 +133,10 @@ Después, para conectar la cámara:
 ## Conviene saber
 
 - **Es muy nueva.** Comprueba tus copias antes de formatear una tarjeta.
-- **Tras cada copia mira el tamaño y el principio del archivo,** no byte a byte.
+- **Tras cada copia comprueba el tamaño,** y en fotos y vídeos normales también el principio del archivo. No lo mira byte a byte, así que un daño por la mitad podría pasar desapercibido.
+- **Si una copia se corta, sigue desde un punto seguro:** lo último que ya se había asegurado de tener en tu disco.
 - **La velocidad por Wi-Fi parece depender sobre todo de la cámara,** no de tu router.
-- **Solo habla con tu cámara, dentro de tu red.** Sin cuentas, sin nube y sin telemetría. Solo sale a internet si pulsas **Buscar actualización**, para preguntar a GitHub por la última versión.
+- **Solo habla con tu cámara, dentro de tu red.** Sin cuentas, sin nube y sin telemetría. Solo sale a internet si pulsas **Buscar actualización**, para preguntar a GitHub por la última versión. Si actualizas, compara la descarga con el tamaño y el SHA-256 publicados en GitHub, y si no coinciden no la instala.
 - Los ajustes y la lista de lo ya copiado están en `%LOCALAPPDATA%\betterWTU`. `ajustes.json` y `copiados.jsonl` llevan el número de serie de tu cámara, así que no los publiques. El informe, `informe.txt`, no lo lleva.
 
 ## Ayudar

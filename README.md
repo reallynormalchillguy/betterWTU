@@ -15,7 +15,7 @@ I made this app because I needed Nikon's Wireless Transmitter Utility (WTU), but
 
 ### Over Wi-Fi
 
-You only pair the camera the first time. The Z5 works a little differently: [see here](#z5-over-wi-fi).
+You only pair the camera the first time. The Z5 works a little differently: on mine, you also have to switch on the camera's Wi-Fi each time you turn it on ([see here](#z5-over-wi-fi)). With the cable you don't.
 
 <table>
 <tr>
@@ -112,7 +112,7 @@ Over Wi-Fi, the Z5 does not let the PC read its card. It sends the photos itself
 - **New photos:** set **Connect to PC > Options > Auto send** to On.
 - **Older photos and videos:** mark them on the camera, during playback.
 - **The whole card:** use the cable.
-- **Check "Delete after send".** If it is on, the *camera* deletes each photo from the card once sent.
+- **Keep "Delete after send" off.** If it is on, the *camera* deletes each photo from the card once sent, and the only copy left is the one on your PC.
 - **If it doesn't come back after closing betterWTU,** switch the camera's Wi-Fi off and on. My Z5 hasn't needed it so far, but a similar camera, the Z6, has.
 - **On my Z5, Wi-Fi is off every time the camera is turned on.** I haven't found a way to change that.
 
@@ -133,9 +133,10 @@ Then, to connect the camera:
 ## Good to know
 
 - **It is young.** Check your copies before formatting a card.
-- **After each copy it checks the size and the start of the file,** not every byte.
+- **After each copy it checks the size,** and in photos and regular videos also the start of the file. It does not check every byte, so damage in the middle could go unnoticed.
+- **If a copy is cut off, it carries on from a safe point:** the last part it had already made sure was on your disk.
 - **Copying speed over Wi-Fi seems to depend mostly on the camera,** not on your router.
-- **It only talks to your camera, on your own network.** No account, no cloud, no telemetry. It goes online only when you press **Check for updates**, to ask GitHub for the latest version.
+- **It only talks to your camera, on your own network.** No account, no cloud, no telemetry. It goes online only when you press **Check for updates**, to ask GitHub for the latest version. If you update, it checks the download against the size and SHA-256 published on GitHub, and does not install it if they don't match.
 - Settings and the list of copied files are in `%LOCALAPPDATA%\betterWTU`. `ajustes.json` and `copiados.jsonl` contain your camera's serial number, so don't publish them. The report, `informe.txt`, doesn't.
 
 ## Help
