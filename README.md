@@ -117,7 +117,7 @@ Over Wi-Fi, the Z5 does not let the PC read its card. It sends the photos itself
 You need 64-bit Windows 10 or 11. [Download one of the two](../../releases/latest); the app inside is the same:
 
 - **`betterWTU-setup.exe`** installs it just for you, without administrator rights, and adds it to the Start menu. It can update itself: **Settings > Check for updates**.
-- **`betterWTU.exe`** runs without installing. Good for trying it out. To update, download the new one.
+- **`betterWTU-standalone.exe`** runs without installing. Good for trying it out. To update, download the new one.
 
 **Windows may warn you.** The app is new and not signed. If you see "Windows protected your PC", it is because Windows doesn't know it yet. If your antivirus says it is a *virus*, don't turn the antivirus off: [send me the exact name it gives](../../issues/new/choose).
 

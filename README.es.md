@@ -117,7 +117,7 @@ Por Wi-Fi, la Z5 no deja que el PC lea su tarjeta. Las fotos las envía ella, y 
 Necesitas Windows 10 u 11 de 64 bits. [Descarga una de las dos](../../releases/latest); la app es la misma:
 
 - **`betterWTU-setup.exe`** la instala solo para ti, sin permisos de administrador, y la añade al menú Inicio. Se actualiza desde la propia app: **Ajustes > Buscar actualización**.
-- **`betterWTU.exe`** funciona sin instalar. Va bien para probarla. Para actualizarla, descarga la nueva.
+- **`betterWTU-standalone.exe`** funciona sin instalar. Va bien para probarla. Para actualizarla, descarga la nueva.
 
 **Windows puede avisarte.** La app es nueva y no está firmada. Si sale "Windows protegió su PC", es porque Windows aún no la conoce. Si tu antivirus dice que es un *virus*, no lo apagues: [mándame el nombre exacto que le da](../../issues/new/choose).
 
