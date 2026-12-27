@@ -2,7 +2,7 @@
 name = "betterwtu"
 version = "0.3.3"
 edition = "2021"
-description = "Copies photos and videos from Nikon cameras to a Windows PC and sorts them. Over USB or Wi-Fi."
+description = "Copies photos and videos from Nikon cameras to a Windows PC and sorts them. Over Wi-Fi or USB."
 license = "MIT"
 repository = "https://github.com/reallynormalchillguy/betterWTU"
 default-run = "betterWTU"

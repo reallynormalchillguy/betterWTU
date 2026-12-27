@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/img/icon.png" width="96" alt=""></p>
 <h1 align="center">betterWTU</h1>
-<p align="center">Copia las fotos y vídeos de tu Nikon a tu PC con Windows y los ordena en carpetas.<br>Por cable USB o por Wi-Fi.</p>
+<p align="center">Copia las fotos y vídeos de tu Nikon a tu PC con Windows y los ordena en carpetas.<br>Por Wi-Fi o por cable USB.</p>
 <p align="center"><a href="../../releases/latest"><b>Descargar para Windows</b></a> · <a href="README.md">English</a> · <b>Español</b></p>
 
 Hice esta app porque necesitaba Wireless Transmitter Utility (WTU), el programa de Nikon, pero que funcionara bien con mis cámaras. Es un icono junto al reloj que espera a la cámara y copia lo nuevo.
@@ -9,7 +9,29 @@ Hice esta app porque necesitaba Wireless Transmitter Utility (WTU), el programa 
 
 ## Cómo funciona
 
-### Con el cable: enchúfala y ella hace el resto
+### Por Wi-Fi
+
+Solo hay que emparejar la cámara la primera vez. La Z5 tiene sus particularidades: [míralas aquí](#z5-por-wi-fi).
+
+<table>
+<tr>
+<th width="33%">1. Emparéjala, una sola vez</th>
+<th width="33%">2. Enciende la cámara</th>
+<th width="33%">3. Ya está</th>
+</tr>
+<tr>
+<td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pair-es-dark.png"><img alt="betterWTU pregunta si en la cámara sale el número 1652" src="docs/img/pair-es-light.png"></picture></td>
+<td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/copy-es-dark.png"><img alt="Copiando 3 de 12, quedan 22 segundos" src="docs/img/copy-es-light.png"></picture></td>
+<td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/done-es-dark.png"><img alt="Todo al día, 24 fotos y 3 vídeos hoy" src="docs/img/done-es-light.png"></picture></td>
+</tr>
+<tr>
+<td valign="top">Mira que el número sea el mismo que sale en la cámara. Solo se hace una vez.</td>
+<td valign="top">Se conecta sola y copia lo nuevo. No tienes que abrir nada.</td>
+<td valign="top">Sigue disparando: las fotos nuevas llegan solas.</td>
+</tr>
+</table>
+
+### Con el cable: enchúfala y también lo hace todo sola
 
 **Enchufa la cámara y enciéndela.** Con betterWTU abierta, eso es todo:
 
@@ -31,31 +53,9 @@ Imágenes\Nikon\
       └─ Fotos\   DSC_1549.NEF
 ```
 
-### Por Wi-Fi
-
-Lo mismo, sin cable. Solo hay que emparejar la cámara la primera vez. La Z5 tiene sus particularidades: [míralas aquí](#z5-por-wi-fi).
-
-<table>
-<tr>
-<th width="33%">1. Emparéjala, una sola vez</th>
-<th width="33%">2. Enciende la cámara</th>
-<th width="33%">3. Ya está</th>
-</tr>
-<tr>
-<td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pair-es-dark.png"><img alt="betterWTU pregunta si en la cámara sale el número 1652" src="docs/img/pair-es-light.png"></picture></td>
-<td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/copy-es-dark.png"><img alt="Copiando 3 de 12, quedan 22 segundos" src="docs/img/copy-es-light.png"></picture></td>
-<td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/done-es-dark.png"><img alt="Todo al día, 24 fotos y 3 vídeos hoy" src="docs/img/done-es-light.png"></picture></td>
-</tr>
-<tr>
-<td valign="top">Mira que el número sea el mismo que sale en la cámara. Solo se hace una vez.</td>
-<td valign="top">Se conecta sola y copia lo nuevo. No tienes que abrir nada.</td>
-<td valign="top">Sigue disparando: las fotos nuevas llegan solas.</td>
-</tr>
-</table>
-
 ## Qué tiene de bueno
 
-- **Trabaja sola, por cable o por Wi-Fi.** Puede abrirse con Windows y se conecta cada vez que vuelve la cámara.
+- **Trabaja sola, por Wi-Fi o por cable.** Puede abrirse con Windows y se conecta cada vez que vuelve la cámara.
 - **Los vídeos también.** Si la cámara deja leer su tarjeta, como la ZR, los vídeos se copian sin marcarlos uno a uno.
 - **Las fotos van primero.** Si haces una foto mientras se copia un vídeo largo, la foto se cuela.
 - **Si se corta, sigue por donde iba.** Se va el Wi-Fi, se apaga la cámara o cierras el PC: continúa desde el mismo punto.
@@ -110,8 +110,8 @@ Necesitas Windows 10 u 11 de 64 bits. [Descarga una de las dos](../../releases/l
 
 Después, para conectar la cámara:
 
-- **Por cable:** enchúfala y enciéndela. No hay que configurar nada.
 - **Por Wi-Fi:** en la cámara, abre *Connect to computer* (*Connect to PC* en la Z5), crea un perfil para la misma red que tu PC, y betterWTU la encontrará. Cierra antes WTU y NX Tether: la cámara solo habla con un programa a la vez.
+- **Por cable:** enchúfala y enciéndela. No hay que configurar nada.
 
 ## Conviene saber
 

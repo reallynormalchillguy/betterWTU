@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/img/icon.png" width="96" alt=""></p>
 <h1 align="center">betterWTU</h1>
-<p align="center">Copies the photos and videos from your Nikon to your Windows PC and sorts them into folders.<br>Over a USB cable or Wi-Fi.</p>
+<p align="center">Copies the photos and videos from your Nikon to your Windows PC and sorts them into folders.<br>Over Wi-Fi or a USB cable.</p>
 <p align="center"><a href="../../releases/latest"><b>Download for Windows</b></a> · <b>English</b> · <a href="README.es.md">Español</a></p>
 
 I made this app because I needed Nikon's Wireless Transmitter Utility (WTU), but one that worked well with my cameras. It is a small icon next to the clock that waits for the camera and copies what's new.
@@ -9,7 +9,29 @@ I made this app because I needed Nikon's Wireless Transmitter Utility (WTU), but
 
 ## How it works
 
-### With the cable: plug it in, and it does the rest
+### Over Wi-Fi
+
+You only pair the camera the first time. The Z5 works a little differently: [see here](#z5-over-wi-fi).
+
+<table>
+<tr>
+<th width="33%">1. Pair it, once</th>
+<th width="33%">2. Turn on the camera</th>
+<th width="33%">3. That's it</th>
+</tr>
+<tr>
+<td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pair-en-dark.png"><img alt="betterWTU asks whether the camera shows the number 1652" src="docs/img/pair-en-light.png"></picture></td>
+<td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/copy-en-dark.png"><img alt="Copying 3 of 12, 22 seconds left" src="docs/img/copy-en-light.png"></picture></td>
+<td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/done-en-dark.png"><img alt="All caught up, 24 photos and 3 videos today" src="docs/img/done-en-light.png"></picture></td>
+</tr>
+<tr>
+<td valign="top">Check that the number matches the one on the camera. You only do this once.</td>
+<td valign="top">It connects by itself and copies what's new. You don't have to open anything.</td>
+<td valign="top">Keep shooting: new photos arrive on their own.</td>
+</tr>
+</table>
+
+### With the cable: plug it in, and it also does everything by itself
 
 **Plug in the camera and turn it on.** With betterWTU open, that is all:
 
@@ -31,31 +53,9 @@ Pictures\Nikon\
       └─ Photos\   DSC_1549.NEF
 ```
 
-### Over Wi-Fi
-
-The same, without the cable. You only pair the camera the first time. The Z5 works a little differently: [see here](#z5-over-wi-fi).
-
-<table>
-<tr>
-<th width="33%">1. Pair it, once</th>
-<th width="33%">2. Turn on the camera</th>
-<th width="33%">3. That's it</th>
-</tr>
-<tr>
-<td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/pair-en-dark.png"><img alt="betterWTU asks whether the camera shows the number 1652" src="docs/img/pair-en-light.png"></picture></td>
-<td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/copy-en-dark.png"><img alt="Copying 3 of 12, 22 seconds left" src="docs/img/copy-en-light.png"></picture></td>
-<td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/done-en-dark.png"><img alt="All caught up, 24 photos and 3 videos today" src="docs/img/done-en-light.png"></picture></td>
-</tr>
-<tr>
-<td valign="top">Check that the number matches the one on the camera. You only do this once.</td>
-<td valign="top">It connects by itself and copies what's new. You don't have to open anything.</td>
-<td valign="top">Keep shooting: new photos arrive on their own.</td>
-</tr>
-</table>
-
 ## What's good about it
 
-- **It works by itself, by cable or Wi-Fi.** It can start with Windows, and it connects every time the camera comes back.
+- **It works by itself, over Wi-Fi or by cable.** It can start with Windows, and it connects every time the camera comes back.
 - **Videos too.** From a camera that opens its card, such as the ZR, videos are copied without marking them one by one.
 - **Photos go first.** Take a photo while a long video is copying, and the photo jumps the queue.
 - **If it gets cut off, it carries on.** Lost Wi-Fi, camera turned off, PC closed: it picks up where it left off.
@@ -110,8 +110,8 @@ You need 64-bit Windows 10 or 11. [Download one of the two](../../releases/lates
 
 Then, to connect the camera:
 
-- **By cable:** plug it in and turn it on. Nothing to set up.
 - **By Wi-Fi:** on the camera, open *Connect to computer* (*Connect to PC* on the Z5), create a profile for the same network as your PC, and betterWTU will find it. Close WTU and NX Tether first: the camera talks to one program at a time.
+- **By cable:** plug it in and turn it on. Nothing to set up.
 
 ## Good to know
 
