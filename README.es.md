@@ -135,7 +135,7 @@ Después, para conectar la cámara:
 - **Es muy nueva.** Comprueba tus copias antes de formatear una tarjeta.
 - **Tras cada copia mira el tamaño y el principio del archivo,** no byte a byte.
 - **La velocidad por Wi-Fi parece depender sobre todo de la cámara,** no de tu router.
-- **Solo habla con tu cámara, dentro de tu red.** Sin cuentas, sin nube y sin estadísticas. Solo sale a internet si pulsas **Buscar actualización**, para preguntar a GitHub por la última versión.
+- **Solo habla con tu cámara, dentro de tu red.** Sin cuentas, sin nube y sin telemetría. Solo sale a internet si pulsas **Buscar actualización**, para preguntar a GitHub por la última versión.
 - Los ajustes y la lista de lo ya copiado están en `%LOCALAPPDATA%\betterWTU`. `ajustes.json` y `copiados.jsonl` llevan el número de serie de tu cámara, así que no los publiques. El informe, `informe.txt`, no lo lleva.
 
 ## Ayudar

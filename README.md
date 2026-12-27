@@ -135,7 +135,7 @@ Then, to connect the camera:
 - **It is young.** Check your copies before formatting a card.
 - **After each copy it checks the size and the start of the file,** not every byte.
 - **Copying speed over Wi-Fi seems to depend mostly on the camera,** not on your router.
-- **It only talks to your camera, on your own network.** No account, no cloud, no statistics. It goes online only when you press **Check for updates**, to ask GitHub for the latest version.
+- **It only talks to your camera, on your own network.** No account, no cloud, no telemetry. It goes online only when you press **Check for updates**, to ask GitHub for the latest version.
 - Settings and the list of copied files are in `%LOCALAPPDATA%\betterWTU`. `ajustes.json` and `copiados.jsonl` contain your camera's serial number, so don't publish them. The report, `informe.txt`, doesn't.
 
 ## Help
