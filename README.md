@@ -150,6 +150,6 @@ Then, to connect the camera:
 
 These projects documented how Nikon cameras talk, and made this one possible: [OpenTether](https://github.com/nugamus/open-tether), [OpenZCine](https://github.com/erik-sutton95/OpenZCine), [OpenCine](https://github.com/erik-sutton95/OpenCine) and [libgphoto2](https://github.com/gphoto/libgphoto2).
 
-[MIT license](LICENSE). The components inside the app have [their own licenses](THIRD_PARTY_LICENSES.txt).
+Copyright (C) 2026 reallynormalchillguy. [GPL-3.0-or-later](LICENSE): if you share a modified version, share its code too, under the same license. Versions 0.4.0 and 0.5.0 came out under the MIT license. The components inside the app have [their own licenses](THIRD_PARTY_LICENSES.txt).
 
 *Unofficial. Not made, endorsed or supported by Nikon. Nikon and the camera names are trademarks of their owner.*

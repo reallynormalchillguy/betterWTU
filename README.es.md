@@ -150,6 +150,6 @@ Después, para conectar la cámara:
 
 Estos proyectos documentaron cómo hablan las cámaras Nikon e hicieron posible este: [OpenTether](https://github.com/nugamus/open-tether), [OpenZCine](https://github.com/erik-sutton95/OpenZCine), [OpenCine](https://github.com/erik-sutton95/OpenCine) y [libgphoto2](https://github.com/gphoto/libgphoto2).
 
-[Licencia MIT](LICENSE). Los componentes que lleva dentro tienen [sus propias licencias](THIRD_PARTY_LICENSES.txt).
+Copyright (C) 2026 reallynormalchillguy. [GPL-3.0 o posterior](LICENSE): si repartes una versión modificada, reparte también su código, con la misma licencia. Las versiones 0.4.0 y 0.5.0 salieron con licencia MIT. Los componentes que lleva dentro tienen [sus propias licencias](THIRD_PARTY_LICENSES.txt).
 
 *No oficial. No está hecha, respaldada ni mantenida por Nikon. Nikon y los nombres de las cámaras son marcas de su propietario.*
