@@ -14,6 +14,7 @@ pub mod ptp;
 pub mod registro;
 pub mod revision;
 pub mod textos;
+pub mod unidades;
 #[cfg(windows)]
 pub mod usb;
 #[cfg(windows)]

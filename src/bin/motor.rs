@@ -186,6 +186,7 @@ struct Opciones {
     copiar_todo: Option<bool>,
     fijas: Vec<mdns::Anuncio>,
     usb_simulado: Option<SocketAddr>,
+    unidad: Option<(String, PathBuf)>,
     comprobar: bool,
 }
 
@@ -202,8 +203,19 @@ impl ptp::Cables for CableSimulado {
     }
 }
 
+/// Para las pruebas: una carpeta hace de unidad USB mientras exista.
+struct UnidadSimulada(String, PathBuf);
+impl ptp::Cables for UnidadSimulada {
+    fn buscar(&self) -> Vec<String> {
+        if self.1.is_dir() { vec![self.0.clone()] } else { Vec::new() }
+    }
+    fn abrir(&self, _: &str) -> ptp::Res<Box<dyn ptp::Enlace>> {
+        Ok(Box::new(betterwtu::unidades::Unidad::abrir(&self.1, &self.0)?))
+    }
+}
+
 fn opciones() -> Result<Option<Opciones>, String> {
-    let mut o = Opciones { carpeta: None, datos: None, copiar_todo: None, fijas: Vec::new(), usb_simulado: None, comprobar: false };
+    let mut o = Opciones { carpeta: None, datos: None, copiar_todo: None, fijas: Vec::new(), usb_simulado: None, unidad: None, comprobar: false };
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         let mut valor = || args.next().ok_or(format!("falta el valor de {a}"));
@@ -221,6 +233,7 @@ fn opciones() -> Result<Option<Opciones>, String> {
                 o.fijas.push(mdns::Anuncio { instancia: format!("ip {dir}"), dir, empareja: false });
             }
             "--usb-simulado" => o.usb_simulado = Some(valor()?.parse().map_err(|_| "dirección mal escrita")?),
+            "--unidad" => o.unidad = Some(valor()?.split_once('=').map(|(m, r)| (m.into(), r.into())).ok_or("falta el =")?),
             "--ayuda" | "-h" | "--help" => return Ok(None),
             _ => return Err(format!("no conozco la opción {a}")),
         }
@@ -294,9 +307,10 @@ fn preparar(o: Opciones) -> Result<(), String> {
         en_uso: Default::default(),
         dicho: Default::default(),
         informadas: Default::default(),
-        cables: match o.usb_simulado {
-            Some(ip) => Some(Arc::new(CableSimulado(ip))),
-            None => cables_de_verdad(),
+        cables: match (o.usb_simulado, o.unidad) {
+            (Some(ip), _) => Some(Arc::new(CableSimulado(ip))),
+            (_, Some((m, r))) => Some(Arc::new(UnidadSimulada(m, r))),
+            _ => cables_de_verdad(),
         },
         mirar_cables: Default::default(),
         por_cable: Default::default(),

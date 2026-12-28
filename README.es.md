@@ -146,6 +146,12 @@ Después, para conectar la cámara:
 - **¿Quieres compilarla o cambiar el código?** Mira [CONTRIBUTING.md](CONTRIBUTING.md).
 - **¿Te interesa cómo hablan las cámaras?** Mira [docs/PROTOCOL.md](docs/PROTOCOL.md) (en inglés).
 
+## Una rareza
+
+betterWTU también copia fotos y vídeos por USB de una Panasonic Lumix DMC-FX3 y de un Nokia 6500 classic. Está ahí porque los uso yo. Si no los tienes, ignóralo: no cambia nada para ti, y las demás unidades USB ni las mira.
+
+Si tienes alguno, al enchufarlo elige **PC** en la Lumix o **Data storage** en el Nokia.
+
 ## Créditos
 
 Estos proyectos documentaron cómo hablan las cámaras Nikon e hicieron posible este: [OpenTether](https://github.com/nugamus/open-tether), [OpenZCine](https://github.com/erik-sutton95/OpenZCine), [OpenCine](https://github.com/erik-sutton95/OpenCine) y [libgphoto2](https://github.com/gphoto/libgphoto2).

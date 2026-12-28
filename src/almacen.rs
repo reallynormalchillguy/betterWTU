@@ -133,7 +133,9 @@ fn principio_correcto(ruta: &Path, ext: &str) -> Option<bool> {
     File::open(ruta).ok()?.read_exact(&mut b).ok()?;
     match ext {
         "JPG" | "JPEG" => Some(b[..2] == [0xFF, 0xD8]),
-        "MP4" | "MOV" | "M4V" | "HIF" | "HEIF" => Some(&b[4..8] == b"ftyp"),
+        // Las cámaras antiguas empiezan los .MOV de otras formas
+        "MOV" => Some([b"ftyp", b"mdat", b"moov", b"wide", b"free", b"skip", b"pnot"].contains(&&[b[4], b[5], b[6], b[7]])),
+        "MP4" | "M4V" | "3GP" | "HIF" | "HEIF" => Some(&b[4..8] == b"ftyp"),
         "NEF" | "NRW" | "TIF" | "TIFF" => Some(&b[..4] == b"II*\0" || &b[..4] == b"MM\0*"),
         _ => None,
     }

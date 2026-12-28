@@ -569,14 +569,21 @@ impl Panel {
         if let Some(c) = v.e.camaras.iter().find(|c| c.id == id) {
             comprobacion(d, c);
         }
-        let raw = v.aj.opcion(id, "raw", false);
-        let cy = d.fila(tr("Vídeos RAW", "RAW videos"), "", 190.0);
-        let a = |si| Accion::AlternarCamara(id.into(), "raw", si);
-        d.par(cy, (tr("Solo proxy", "Proxy only"), a(false)), (tr("Los dos", "Both"), a(true)), !raw);
+        // Una unidad USB no tiene RAW ni se empareja: para dejar de usarla, basta el interruptor
+        let unidad = crate::unidades::id_de_unidad(id);
+        if !unidad {
+            let raw = v.aj.opcion(id, "raw", false);
+            let cy = d.fila(tr("Vídeos RAW", "RAW videos"), "", 190.0);
+            let a = |si| Accion::AlternarCamara(id.into(), "raw", si);
+            d.par(cy, (tr("Solo proxy", "Proxy only"), a(false)), (tr("Los dos", "Both"), a(true)), !raw);
+        }
         let copiar = v.aj.opcion(id, "copiar", true);
         let cy = d.fila(tr("Copiar de esta cámara", "Copy from this camera"), "", 60.0);
         d.interruptor(cy, copiar, Accion::AlternarCamara(id.into(), "copiar", !copiar));
         d.y += 16.0;
+        if unidad {
+            return;
+        }
         if self.olvidar {
             let t = tr("No se conectará hasta que la emparejes otra vez. Lo copiado se queda en el PC.",
                 "It won't connect until you pair it again. Copied files stay on this PC.");

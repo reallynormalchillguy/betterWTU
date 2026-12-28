@@ -36,7 +36,7 @@ pub fn carpeta_normal() -> PathBuf {
 /// El acceso por USB de este sistema. De momento, solo Windows.
 pub fn cables_de_verdad() -> Option<Arc<dyn crate::ptp::Cables>> {
     #[cfg(windows)]
-    return Some(Arc::new(crate::usb::Usb));
+    return Some(Arc::new(crate::unidades::ConUnidades(crate::usb::Usb)));
     #[cfg(not(windows))]
     None
 }

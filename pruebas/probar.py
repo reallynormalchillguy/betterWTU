@@ -243,6 +243,33 @@ def comprobar_por_cable(d,ip):
     m=Motor(d,extra=e); m.espera("Todo al día: 2"); m.parar(); cambiar_byte(d,D+"D700/Fotos/DSC_2.JPG",3*MB-1); m=Motor(d,extra=e+("--comprobar",)); m.espera("Tarjeta comprobada: 1 iguales, 1 distintos, 0"); m.parar(); assert not c.errores; c.apagar()
     z=Camara(ip+"0",modelo="Z 5",serie="55"); z.ordenes=[o for o in Z5 if o!=0x9010]; z.poner(1,1,"A.NEF",40*MB+7); e=("--todo","--usb-simulado",ip+"0:15740")
     m=Motor(d,extra=e); m.espera("Copiado A.NEF"); m.parar(); m=Motor(d,extra=e+("--comprobar",)); m.espera("Tarjeta comprobada: 1 iguales, 0 distintos, 0"); m.parar(); return z
+def nokia(d):
+    """Las carpetas de un Nokia 6500c de verdad."""
+    r=d+"/nokia"; f={}
+    for c in ("Photos","Videos","Music","Themes","Graphics/Wallpapers","Tones/Ringtones","Recordings","Filereceived"): os.makedirs(f"{r}/{c}")
+    def pon(ruta,b,cuando): open(f"{r}/{ruta}","wb").write(b); t=time.mktime(time.strptime(cuando,"%Y-%m-%d %H:%M")); os.utime(f"{r}/{ruta}",(t,t)); f[ruta]=b
+    pon("Photos/15072008.jpg",b"\xff\xd8"+os.urandom(600_000),"2008-07-15 18:30"); pon("Photos/15072008(001).jpg",b"\xff\xd8"+os.urandom(400_000),"2008-07-15 18:31"); pon("Videos/VID.3gp",b"\0\0\0\x18ftyp3gp4"+os.urandom(9*MB),"2008-12-01 09:00")
+    pon("Graphics/Wallpapers/fondo.jpg",b"\xff\xd8"+os.urandom(9),"2007-01-01 00:00"); pon("Music/c.mp3",b"x"*99,"2007-01-01 00:00"); pon("Photos/nota.txt",b"x"*99,"2007-01-01 00:00")
+    return r,f,pon
+def huella(r): return {os.path.join(p,x):(os.stat(os.path.join(p,x)).st_mtime_ns,hashlib.sha256(open(os.path.join(p,x),"rb").read()).digest()) for p,_,l in os.walk(r) for x in l}
+@prueba
+def nokia_como_unidad(d,ip):
+    """Copia solo fotos y vídeos, los ordena por su día, no repite, y no cambia nada en el móvil."""
+    r,f,pon=nokia(d); h=huella(r); e=("--todo","--unidad","Nokia 6500c="+r); m=Motor(d,extra=e); m.espera("Todo al día: 3"); m.parar(); assert "Conectada por cable." in m.t,m.t
+    l=sorted(archivos(d)); assert l==["2008-07-15/Nokia 6500c/Fotos/15072008.jpg","2008-07-15/Nokia 6500c/Fotos/15072008_001_.jpg","2008-12-01/Nokia 6500c/Vídeo/VID.3gp"],l
+    assert open(d+"/fotos/"+l[2],"rb").read()==f["Videos/VID.3gp"]; assert huella(r)==h
+    pon("Photos/16072008.jpg",b"\xff\xd8"+os.urandom(5000),"2008-07-16 10:00"); m=Motor(d,extra=e+("--comprobar",)); m.espera("Copiado 16072008.jpg"); m.espera("Tarjeta comprobada: 4 iguales, 0 distintos, 0 sin poder leer, 1 que"); m.parar(); assert m.t.count("Copiado ")==1 and len(archivos(d))==4
+@prueba
+def nokia_se_desenchufa(d,ip):
+    """Al quitarlo se da cuenta, y al volver a ponerlo sigue con lo que haya nuevo."""
+    r,f,pon=nokia(d); e=("--nuevo","--unidad","Nokia 6500c="+r); m=Motor(d,extra=e); m.espera("Todo al día"); assert archivos(d)==[] or not archivos(d); os.rename(r,r+"_"); m.espera("Desconectada",seg=10)
+    os.rename(r+"_",r); pon("Photos/NUEVA.JPG",b"\xff\xd8"+os.urandom(5000),"2009-01-01 10:00"); m.espera("Copiado NUEVA.JPG",seg=45); m.parar(); assert list(archivos(d))==["2009-01-01/Nokia 6500c/Fotos/NUEVA.JPG"]
+@prueba
+def lumix_como_unidad(d,ip):
+    """Una compacta de 2006: sus .MOV no empiezan como los de ahora."""
+    r=d+"/lumix"; os.makedirs(r+"/DCIM/100_PANA"); os.makedirs(r+"/MISC"); a={"P1000001.JPG":b"\xff\xd8"+os.urandom(3*MB),"P1000002.MOV":b"\0\0\0\x08wide\0\1\2\3mdat"+os.urandom(5*MB)}
+    for n,b in a.items(): open(f"{r}/DCIM/100_PANA/{n}","wb").write(b)
+    open(r+"/MISC/AUTPRINT.MRK","wb").write(b"x"); m=Motor(d,extra=("--todo","--unidad","Lumix FX3="+r)); m.espera("Todo al día: 2"); m.parar(); l=archivos(d); assert len(l)==2 and all("/Lumix FX3/" in x for x in l),l; assert "OJO" not in m.t,m.t
 @prueba
 def ventana_congelada(d,ip):
     """Como un clic en la consola de Windows: deja de aceptar texto."""
@@ -261,7 +288,7 @@ elegidas=[f for f in PRUEBAS if len(sys.argv)<2 or f.__name__ in sys.argv[1:]]; 
 for i,f in enumerate(elegidas):
     d=tempfile.mkdtemp(prefix="motor_"); t=time.time()
     try:
-        c=f(d,f"127.0.{i+1}.2"); assert not c.errores,c.errores; assert not (os.path.isdir(d+"/fotos/.a_medias") and os.listdir(d+"/fotos/.a_medias")) or f.__name__=="x","quedan restos"
+        c=f(d,f"127.0.{i+1}.2"); assert not (c and c.errores),c.errores; assert not (os.path.isdir(d+"/fotos/.a_medias") and os.listdir(d+"/fotos/.a_medias")) or f.__name__=="x","quedan restos"
         print(f"OK   {f.__name__} ({time.time()-t:.1f} s)",flush=True)
     except Exception as e: malas.append(f.__name__); print(f"MAL  {f.__name__}: {type(e).__name__} línea {e.__traceback__.tb_next.tb_lineno if e.__traceback__.tb_next else '?'}: {str(e)[:1500]}",flush=True)
     subprocess.run(["pkill","-f",d]); shutil.rmtree(d,ignore_errors=True)

@@ -225,7 +225,7 @@ pub fn extraer(ruta: &Path, ext: &str, ancho: usize) -> Option<Jpeg> {
             }
             (v, giro)
         }
-        "MOV" | "MP4" | "M4V" => return de_video(&mut f).map(|datos| Jpeg { datos, giro: 1 }),
+        "MOV" | "MP4" | "M4V" | "3GP" => return de_video(&mut f).map(|datos| Jpeg { datos, giro: 1 }),
         _ => return None,
     };
     let fin = f.metadata().ok()?.len();

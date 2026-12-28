@@ -88,7 +88,7 @@ pub fn clasificar(a: &Archivo, todos: &[&Archivo]) -> Tipo {
         // ProRes RAW: el original es .MOV y su proxy .MP4
         "MOV" if con(&["MP4"]) => Tipo::Raw,
         "MP4" if con(&["MOV"]) => Tipo::Proxy,
-        "MP4" | "MOV" | "M4V" => Tipo::Video,
+        "MP4" | "MOV" | "M4V" | "3GP" => Tipo::Video,
         _ => Tipo::Otro,
     }
 }
@@ -165,6 +165,9 @@ impl InfoCamara {
 
     /// Nombre para las personas: "Z6III", "Z5", "D700".
     pub fn bonito(&self) -> String {
+        if crate::unidades::es_unidad(&self.modelo) {
+            return self.modelo.clone();
+        }
         let n = self.corto();
         let n = n.strip_prefix("Z_").map(|r| format!("Z{r}")).unwrap_or(n);
         let n = match n.split_once('_') {

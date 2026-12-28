@@ -489,7 +489,7 @@ impl Motor {
                 None => (aj.reservar_nombre(&id, &info.bonito()), true),
             }
         };
-        self.ui.decir(&nombre, &format!("Conectada{}, firmware {}.", if cable { " por cable" } else { "" }, info.firmware));
+        self.ui.decir(&nombre, &format!("Conectada{}{}.", if cable { " por cable" } else { "" }, if info.firmware.is_empty() { String::new() } else { format!(", firmware {}", info.firmware) }));
         self.ui.conectada(&id, &nombre, dir);
         let avisados = cerrojo(&self.dicho).get(&id).cloned().unwrap_or_default();
         let mut v = Visita {

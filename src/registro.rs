@@ -152,7 +152,7 @@ fn ahora() -> i64 {
 
 pub fn es_video(r: &Path) -> bool {
     let e = r.extension().map(|e| e.to_string_lossy().to_ascii_uppercase()).unwrap_or_default();
-    matches!(&*e, "MP4" | "MOV" | "M4V" | "R3D" | "NEV")
+    matches!(&*e, "MP4" | "MOV" | "M4V" | "3GP" | "R3D" | "NEV")
 }
 
 /// Qué se copia de una cámara.
